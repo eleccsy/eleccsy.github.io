@@ -455,6 +455,105 @@
     color:var(--text-dim);
   }
   .footer-grid .brand{margin-bottom:8px;}
+
+  /* ---------- 밝고 간결한 실습 페이지 테마 ---------- */
+  :root{
+    --bg:#f5f7fa;
+    --bg-raised:#ffffff;
+    --bg-panel:#ffffff;
+    --line:#dce3ea;
+    --text:#263442;
+    --text-dim:#687887;
+    --steel:#397da8;
+    --safety:#e8a900;
+    --safety-dim:#b88718;
+    --danger:#c1502e;
+    --radius:7px;
+  }
+  body{background:var(--bg); color:var(--text); font-size:14px; line-height:1.7;}
+  section{padding:68px 0;}
+  h2{font-size:clamp(23px,3vw,30px); margin-bottom:10px;}
+  .lede{font-size:14px; color:#687887;}
+  header{background:rgba(255,255,255,.94); border-bottom:1px solid var(--line);}
+  nav{padding-top:12px; padding-bottom:12px;}
+  .brand{color:#263442; font-size:13px;}
+  .navlinks{gap:7px; font-size:12px;}
+  .navlinks a,.navlinks a.nav-btn{
+    min-height:32px; padding:5px 10px; color:#526273;
+    background:#f4f7fa; border:1px solid #dce3ea; border-radius:6px;
+  }
+  .navlinks a:hover,.navlinks a:focus-visible,
+  .navlinks a.nav-btn:hover,.navlinks a.nav-btn:focus-visible{
+    color:#fff; background:#397da8; border-color:#397da8;
+  }
+  .hero{padding:142px 0 68px; background:#fff;}
+  .hero h1{font-size:clamp(30px,4.5vw,46px); color:#263442;}
+  .hero h1 span{color:#397da8;}
+  .hero .lede{color:#687887;}
+  .hero-panel{background:#f7f9fb; border-color:var(--line); color:#687887; font-size:12px; border-radius:8px;}
+  .hero-panel .row b{color:#263442;}
+  .hero-action{margin-top:24px;}
+  .primary-cta{
+    display:inline-flex; align-items:center; justify-content:center; gap:14px;
+    padding:12px 22px; border-radius:7px; background:#397da8; color:#fff;
+    font-size:14px; font-weight:600; box-shadow:0 5px 14px rgba(57,125,168,.16);
+    transition:transform .18s ease, background .18s ease;
+  }
+  .primary-cta:hover{background:#28678f; transform:translateY(-2px);}
+  .hero-meta .label{font-size:10px; color:#82909d;}
+  .hero-meta .value{font-size:13px; color:#344454;}
+  .kicker{font-size:11px; color:#b18312;}
+  .kicker::before{background:#d5a21a;}
+  .theory-section{background:#f5f7fa;}
+  .theory-paper{
+    max-width:900px; margin-top:22px; padding:26px 30px;
+    background:#fff; border:1px solid var(--line); border-left:4px solid #d9a51c;
+    border-radius:7px; box-shadow:0 5px 18px rgba(35,55,75,.045);
+  }
+  .theory-paper p{font-size:13px; line-height:1.9; color:#526273; margin:0 0 13px; text-align:justify;}
+  .theory-paper p:last-child{margin-bottom:0;}
+  .practice-links-section{background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .practice-link-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px;}
+  .practice-link-card{
+    min-height:154px; display:flex; flex-direction:column; align-items:flex-start;
+    padding:18px; background:#f8fafc; border:1px solid var(--line); border-radius:8px;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .practice-link-card:hover{transform:translateY(-3px); border-color:#8eb4cc; box-shadow:0 8px 20px rgba(35,55,75,.08);}
+  .practice-index{font:11px 'IBM Plex Mono',monospace; color:#b18312; margin-bottom:9px;}
+  .practice-link-title{font-size:14px; font-weight:600; color:#2b3c4c;}
+  .practice-link-desc{font-size:11px; color:#748391; margin-top:5px;}
+  .practice-arrow{font-size:11px; color:#397da8; font-weight:600; margin-top:auto; padding-top:13px;}
+  #modeling{background:#f5f7fa !important; border-color:var(--line) !important;}
+  .step-block{background:#fff; border-color:var(--line); border-radius:8px; overflow:hidden;}
+  .step-head{border-color:var(--line); padding:15px 20px;}
+  .step-title{font-size:15px; color:#2b3c4c;}
+  .step-tech{font-size:10px;}
+  .step-body{padding:20px; gap:24px;}
+  .step-desc p{font-size:12px; color:#647484;}
+  .tag{font-size:10px; color:#397da8; background:#f7fafc;}
+  .control-grid{gap:28px;}
+  table.io-table{font-size:11px;}
+  table.io-table th,table.io-table td{padding:8px 10px; border-color:var(--line);}
+  table.io-table th{color:#71808e;}
+  .timeline{margin-top:36px;}
+  .tl-item .tl-phase{font-size:10px;}
+  .tl-content h4{font-size:14px; color:#344454;}
+  .tl-content p{font-size:12px; color:#687887;}
+  footer{background:#fff; border-color:var(--line); padding:38px 0 30px;}
+  .footer-grid{font-size:12px;}
+  .footer-grid .brand{color:#344454;}
+  @media(max-width:900px){.practice-link-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){
+    section{padding:52px 0;}
+    .hero{padding:120px 0 54px;}
+    .theory-paper{padding:19px 18px;}
+    .theory-paper p{font-size:12px;}
+    .practice-link-grid{grid-template-columns:1fr 1fr; gap:8px;}
+    .practice-link-card{padding:13px; min-height:145px;}
+    .navlinks{display:none;}
+  }
+
 </style>
 </head>
 <body>
@@ -463,14 +562,11 @@
   <nav class="wrap">
     <div class="brand"><span class="dot"></span>CONVEYOR.PLC</div>
     <div class="navlinks">
-      <a href="#overview">개요</a>
-      <a href="#modeling">3D 모델링</a>
-      <a href="#control">제어 로직</a>
+      <a href="#overview">시스템 이론</a>
+      <a href="#practice-links">실습실 이동</a>
+      <a href="#modeling">컨베이어 실습</a>
+      <a href="#control">PLC 제어</a>
       <a href="#timeline">진행 단계</a>
-      <a href="motor3.html">3상 유도전동기 실습</a>
-      <a href="consistency.html" class="nav-btn">자기유지회로</a>
-      <a href="interlock.html">인터록 회로 실습</a>
-      <a href="ydeltamotor.html" class="nav-btn">Y-Δ 자동 기동 회로</a>
     </div>
   </nav>
 </header>
@@ -486,6 +582,9 @@
         투입 → 감지 → 분류 → 정지까지, 하나의 컨베이어 라인을 PLC 시퀀스 제어로 구현하고
         그 구조를 X3DOM과 Three.js 두 단계로 웹 위에 재현한 캡스톤디자인 프로젝트입니다.
       </p>
+      <div class="hero-action">
+        <a class="primary-cta" href="conveyor.html">컨베이어벨트 실습실 이동 <span aria-hidden="true">→</span></a>
+      </div>
       <div class="hero-meta">
         <div><div class="label mono">Course</div><div class="value">캡스톤디자인 I</div></div>
         <div><div class="label mono">Dept.</div><div class="value">전기공학과 2학년</div></div>
@@ -502,52 +601,71 @@
   </div>
 </section>
 
-<!-- ============ OVERVIEW ============ -->
-<section id="overview">
+<!-- ============ SYSTEM THEORY ============ -->
+<section id="overview" class="theory-section">
   <div class="wrap">
-    <div class="kicker">01 · OVERVIEW</div>
-    <h2>왜 컨베이어벨트를 PLC로 제어하는가</h2>
-    <p class="lede">
-      단순 반복 이송 공정을 자동화하는 것은 산업 현장에서 PLC가 가장 먼저 적용되는 영역입니다.
-      본 프로젝트는 그 최소 단위를 직접 설계·배선·프로그래밍하고, 결과를 누구나 웹에서 확인할 수 있도록 시각화합니다.
-    </p>
+    <div class="kicker">01 · SYSTEM THEORY</div>
+    <h2>PLC 컨베이어벨트 제어 시스템 이론</h2>
+    <div class="theory-paper">
+      <p>
+        컨베이어벨트 제어 시스템은 제품이나 부품을 일정한 경로로 자동 이송하고,
+        센서와 제어장치를 이용해 감지·분류·정지 과정을 수행하는 자동화 설비이다.
+        본 프로젝트에서는 PLC(Programmable Logic Controller)를 중심으로
+        컨베이어 구동 모터, 포토센서, 근접센서, 분류용 실린더 및 표시등을 연결하여
+        산업 현장의 기본적인 자동화 공정을 구현한다.
+      </p>
+      <p>
+        시스템이 시작되면 PLC는 운전 조건과 비상정지 입력을 확인한 뒤 모터 출력을
+        켜 컨베이어벨트를 움직인다. 제품이 이송 경로를 따라 이동하면 포토센서가
+        제품의 유무를 감지하고, 분류 위치에 도달했을 때 입력 신호를 PLC로 전달한다.
+        PLC는 미리 작성된 래더 프로그램에 따라 분류 실린더를 작동시켜 제품을
+        지정된 위치로 밀어낸다. 공정이 완료되면 다음 제품을 처리하거나 설정된 조건에
+        따라 컨베이어를 정지시킨다. 비상정지 버튼이 입력되면 안전을 위해 구동 출력을
+        차단하도록 구성한다.
+      </p>
+      <p>
+        PLC의 입력부에는 센서와 조작 스위치가 연결되고, 출력부에는 모터 구동 회로,
+        실린더 및 표시등이 연결된다. 따라서 입력 신호의 변화가 래더 로직을 거쳐
+        출력 동작으로 이어지는 과정을 이해하는 것이 중요하다. 이 디지털 트윈에서는
+        컨베이어의 프레임과 롤러, 벨트, 이송물 및 분류 장치를 3차원으로 표현하여
+        설비의 구조를 관찰하고, 애니메이션을 통해 이송과 분류 동작을 확인할 수 있다.
+        이를 통해 실제 장비의 구조와 PLC 시퀀스 제어의 관계를 웹 환경에서 간접 체험한다.
+      </p>
+    </div>
+  </div>
+</section>
 
-    <div class="overview-grid">
-      <ul class="obj-list">
-        <li>
-          <span class="obj-num">01</span>
-          <div><h4>이송 자동화 구현</h4><p>모터 구동으로 벨트를 이송시키고, 물체 감지 시 정지·재가동 시퀀스를 구성합니다.</p></div>
-        </li>
-        <li>
-          <span class="obj-num">02</span>
-          <div><h4>센서 기반 분류 로직</h4><p>포토센서 입력값에 따라 실린더를 동작시켜 양품/불량품을 분리합니다.</p></div>
-        </li>
-        <li>
-          <span class="obj-num">03</span>
-          <div><h4>웹 기반 시각화</h4><p>구조 설계 단계는 X3DOM, 동작 시뮬레이션 단계는 Three.js로 구현해 전 과정을 웹에 게시합니다.</p></div>
-        </li>
-      </ul>
-
-      <div class="diagram-box">
-        <svg width="100%" viewBox="0 0 320 220" fill="none">
-          <rect x="10" y="140" width="300" height="14" fill="#20252a" stroke="#2c3238"/>
-          <rect x="10" y="140" width="300" height="14" fill="url(#stripe)" opacity="0.5"/>
-          <defs>
-            <pattern id="stripe" width="16" height="16" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-              <rect width="8" height="16" fill="#f2b705" opacity="0.5"/>
-            </pattern>
-          </defs>
-          <circle cx="30" cy="147" r="10" fill="#0d0f11" stroke="#5a86a6" stroke-width="2"/>
-          <circle cx="290" cy="147" r="10" fill="#0d0f11" stroke="#5a86a6" stroke-width="2"/>
-          <rect x="60" y="118" width="24" height="24" fill="#c1502e" opacity="0.85"/>
-          <rect x="130" y="118" width="24" height="24" fill="#5a86a6" opacity="0.85"/>
-          <line x1="200" y1="90" x2="200" y2="138" stroke="#f2b705" stroke-width="2"/>
-          <circle cx="200" cy="82" r="6" fill="#f2b705"/>
-          <text x="205" y="86" fill="#9aa1a8" font-family="IBM Plex Mono" font-size="10">PHOTO SENSOR</text>
-          <text x="15" y="185" fill="#9aa1a8" font-family="IBM Plex Mono" font-size="10">M1 · DRIVE MOTOR</text>
-          <text x="230" y="185" fill="#9aa1a8" font-family="IBM Plex Mono" font-size="10">CYL1 · SORTER</text>
-        </svg>
-      </div>
+<!-- ============ OTHER PRACTICE ROOMS ============ -->
+<section id="practice-links" class="practice-links-section">
+  <div class="wrap">
+    <div class="kicker">02 · PRACTICE ROOMS</div>
+    <h2>전기제어 실습실 바로가기</h2>
+    <p class="lede">각 실습 주제를 선택하면 해당 디지털 트윈 페이지로 이동합니다.</p>
+    <div class="practice-link-grid">
+      <a class="practice-link-card" href="motor3.html">
+        <span class="practice-index">01</span>
+        <span class="practice-link-title">3상 유도전동기 실습</span>
+        <span class="practice-link-desc">전동기 구조 관찰 및 단자 결선</span>
+        <span class="practice-arrow">이동하기 →</span>
+      </a>
+      <a class="practice-link-card" href="consistency.html">
+        <span class="practice-index">02</span>
+        <span class="practice-link-title">자기유지회로 실습</span>
+        <span class="practice-link-desc">기동·정지 회로와 보조접점 동작</span>
+        <span class="practice-arrow">이동하기 →</span>
+      </a>
+      <a class="practice-link-card" href="interlock.html">
+        <span class="practice-index">03</span>
+        <span class="practice-link-title">정·역회전 인터록 실습</span>
+        <span class="practice-link-desc">전자접촉기 인터록 및 상 교체 결선</span>
+        <span class="practice-arrow">이동하기 →</span>
+      </a>
+      <a class="practice-link-card" href="ydeltamotor.html">
+        <span class="practice-index">04</span>
+        <span class="practice-link-title">Y-Δ 자동 기동 회로</span>
+        <span class="practice-link-desc">타이머를 이용한 기동 방식 이해</span>
+        <span class="practice-arrow">이동하기 →</span>
+      </a>
     </div>
   </div>
 </section>
@@ -555,7 +673,7 @@
 <!-- ============ MODELING ============ -->
 <section id="modeling" style="background:var(--bg-raised); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
   <div class="wrap">
-    <div class="kicker">02 · 3D MODELING</div>
+    <div class="kicker">03 · CONVEYOR PRACTICE</div>
     <h2>구조 설계에서 동작 시뮬레이션까지, 2단계 모델링</h2>
     <p class="lede">
       먼저 X3DOM으로 컨베이어의 정적 구조를 웹에 옮기고, 이어서 Three.js로 롤러 회전과
@@ -576,49 +694,234 @@
           <x3d>
             <scene>
               <background skyColor="0.05 0.06 0.07"></background>
-              <viewpoint position="0 3 9" orientation="1 0 0 -0.25" fieldOfView="0.9"></viewpoint>
-
-              <!-- 프레임 다리 -->
-              <transform translation="-3.4 -1 0.9"><shape><appearance><material diffuseColor="0.3 0.34 0.38"></material></appearance><box size="0.2 2 0.2"></box></shape></transform>
-              <transform translation="3.4 -1 0.9"><shape><appearance><material diffuseColor="0.3 0.34 0.38"></material></appearance><box size="0.2 2 0.2"></box></shape></transform>
-              <transform translation="-3.4 -1 -0.9"><shape><appearance><material diffuseColor="0.3 0.34 0.38"></material></appearance><box size="0.2 2 0.2"></box></shape></transform>
-              <transform translation="3.4 -1 -0.9"><shape><appearance><material diffuseColor="0.3 0.34 0.38"></material></appearance><box size="0.2 2 0.2"></box></shape></transform>
-
-              <!-- 벨트 상판 -->
-              <transform translation="0 0.1 0">
-                <shape>
-                  <appearance><material diffuseColor="0.09 0.09 0.1"></material></appearance>
-                  <box size="7 0.15 1.8"></box>
-                </shape>
-              </transform>
-
-              <!-- 좌우 롤러 -->
-              <transform translation="-3.5 0.1 0" rotation="1 0 0 1.5708">
-                <shape><appearance><material diffuseColor="0.35 0.55 0.65"></material></appearance><cylinder radius="0.3" height="2.1"></cylinder></shape>
-              </transform>
-              <transform translation="3.5 0.1 0" rotation="1 0 0 1.5708">
-                <shape><appearance><material diffuseColor="0.35 0.55 0.65"></material></appearance><cylinder radius="0.3" height="2.1"></cylinder></shape>
-              </transform>
-
-              <!-- 이송 대상물 -->
-              <transform translation="-1.2 0.45 0">
-                <shape><appearance><material diffuseColor="0.76 0.31 0.18"></material></appearance><box size="0.5 0.5 0.5"></box></shape>
-              </transform>
-              <transform translation="1.5 0.45 0">
-                <shape><appearance><material diffuseColor="0.95 0.72 0.02"></material></appearance><box size="0.5 0.5 0.5"></box></shape>
-              </transform>
-
-              <!-- 분류 실린더 -->
-              <transform translation="0.4 0.6 1.2" rotation="0 0 1 1.5708">
-                <shape><appearance><material diffuseColor="0.6 0.63 0.66"></material></appearance><cylinder radius="0.12" height="1"></cylinder></shape>
-              </transform>
+              <navigationInfo type='"EXAMINE" "ANY"' headlight="true"></navigationInfo>
+              <viewpoint position="0.4 2.9 9.2" orientation="1 0 0 -0.26" fieldOfView="0.85" centerOfRotation="0.4 0.8 0"></viewpoint>
+              <directionalLight direction="-0.4 -1 -0.5" intensity="0.6"></directionalLight>
+              <transform translation="0.4 -0.02 0.1"><shape><appearance DEF="a_floor"><material diffuseColor="0.16 0.19 0.22" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><box size="11.6 0.04 5"></box></shape></transform>
+              <transform translation="0 0.84 -0.34"><shape><appearance DEF="a_steel"><material diffuseColor="0.68 0.71 0.75" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><box size="8.6 0.14 0.06"></box></shape></transform>
+              <transform translation="0 0.77 -0.34"><shape><appearance DEF="a_ds"><material diffuseColor="0.36 0.4 0.44" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><box size="8.6 0.025 0.075"></box></shape></transform>
+              <transform translation="0 0.91 -0.34"><shape><appearance USE="a_ds"></appearance><box size="8.6 0.025 0.075"></box></shape></transform>
+              <transform translation="0 0.84 0.34"><shape><appearance USE="a_steel"></appearance><box size="8.6 0.14 0.06"></box></shape></transform>
+              <transform translation="0 0.77 0.34"><shape><appearance USE="a_ds"></appearance><box size="8.6 0.025 0.075"></box></shape></transform>
+              <transform translation="0 0.91 0.34"><shape><appearance USE="a_ds"></appearance><box size="8.6 0.025 0.075"></box></shape></transform>
+              <transform translation="-3.8 0.5 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="-3.8 0.41 -0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="-3.8 0.01 -0.34"><shape><appearance DEF="a_dark"><material diffuseColor="0.12 0.13 0.15" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="-3.8 0.065 -0.34"><shape><appearance DEF="a_chrome"><material diffuseColor="0.92 0.94 0.96" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="-3.8 0.06 -0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="-3.8 0.41 0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="-3.8 0.01 0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="-3.8 0.065 0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="-3.8 0.06 0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="-1.3 0.5 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="-1.3 0.41 -0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="-1.3 0.01 -0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="-1.3 0.065 -0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="-1.3 0.06 -0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="-1.3 0.41 0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="-1.3 0.01 0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="-1.3 0.065 0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="-1.3 0.06 0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="1.3 0.5 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="1.3 0.41 -0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="1.3 0.01 -0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="1.3 0.065 -0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="1.3 0.06 -0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="1.3 0.41 0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="1.3 0.01 0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="1.3 0.065 0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="1.3 0.06 0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="3.8 0.5 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="3.8 0.41 -0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="3.8 0.01 -0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="3.8 0.065 -0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="3.8 0.06 -0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="3.8 0.41 0.34"><shape><appearance USE="a_steel"></appearance><box size="0.07 0.7 0.07"></box></shape></transform>
+              <transform translation="3.8 0.01 0.34"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.055" height="0.02"></cylinder></shape></transform>
+              <transform translation="3.8 0.065 0.34"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.012" height="0.09"></cylinder></shape></transform>
+              <transform translation="3.8 0.06 0.34"><shape><appearance USE="a_ds"></appearance><box size="0.09 0.012 0.09"></box></shape></transform>
+              <transform translation="-4.28 0.84 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="4.28 0.84 0"><shape><appearance USE="a_steel"></appearance><box size="0.05 0.05 0.68"></box></shape></transform>
+              <transform translation="0 0.98 -0.335"><shape><appearance USE="a_chrome"></appearance><box size="7.8 0.06 0.03"></box></shape></transform>
+              <transform translation="-1.75 0.98 0.335"><shape><appearance USE="a_chrome"></appearance><box size="4.3 0.06 0.03"></box></shape></transform>
+              <transform translation="2.75 0.98 0.335"><shape><appearance USE="a_chrome"></appearance><box size="2.3 0.06 0.03"></box></shape></transform>
+              <transform translation="-3.8 0.93 -0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="-3.8 0.93 0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="-1.6 0.93 -0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="-1.6 0.93 0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="0.3 0.93 -0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="0.3 0.93 0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="1.7 0.93 -0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="1.7 0.93 0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="3.8 0.93 -0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="3.8 0.93 0.335"><shape><appearance USE="a_steel"></appearance><box size="0.03 0.1 0.03"></box></shape></transform>
+              <transform translation="0 0.95 0"><shape><appearance DEF="a_rub"><material diffuseColor="0.1 0.11 0.13" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><box size="8 0.01 0.6"></box></shape></transform>
+              <transform translation="0 0.745 0"><shape><appearance USE="a_rub"></appearance><box size="8 0.01 0.6"></box></shape></transform>
+              <transform translation="-3.2 0.958 0"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.012 0.48"></box></shape></transform>
+              <transform translation="-0.8 0.958 0"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.012 0.48"></box></shape></transform>
+              <transform translation="1.6 0.958 0"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.012 0.48"></box></shape></transform>
+              <transform translation="3.8 0.958 0"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.012 0.48"></box></shape></transform>
+              <transform translation="4 0.85 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_rub"></appearance><cylinder radius="0.1" height="0.62"></cylinder></shape></transform>
+              <transform translation="4 0.85 0.31" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.105" height="0.02"></cylinder></shape></transform>
+              <transform translation="4 0.85 -0.31" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.105" height="0.02"></cylinder></shape></transform>
+              <transform translation="4 0.85 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.02" height="0.95"></cylinder></shape></transform>
+              <transform translation="4 0.85 -0.62" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.02" height="0.3"></cylinder></shape></transform>
+              <transform translation="4 0.85 -0.4"><shape><appearance USE="a_ds"></appearance><box size="0.1 0.1 0.06"></box></shape></transform>
+              <transform translation="4 0.85 -0.4" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.04" height="0.07"></cylinder></shape></transform>
+              <transform translation="4 0.79 -0.4"><shape><appearance USE="a_steel"></appearance><box size="0.12 0.02 0.09"></box></shape></transform>
+              <transform translation="4 0.85 0.4"><shape><appearance USE="a_ds"></appearance><box size="0.1 0.1 0.06"></box></shape></transform>
+              <transform translation="4 0.85 0.4" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.04" height="0.07"></cylinder></shape></transform>
+              <transform translation="4 0.79 0.4"><shape><appearance USE="a_steel"></appearance><box size="0.12 0.02 0.09"></box></shape></transform>
+              <transform translation="-4 0.85 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_rub"></appearance><cylinder radius="0.1" height="0.62"></cylinder></shape></transform>
+              <transform translation="-4 0.85 0.31" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.105" height="0.02"></cylinder></shape></transform>
+              <transform translation="-4 0.85 -0.31" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.105" height="0.02"></cylinder></shape></transform>
+              <transform translation="-4 0.85 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.02" height="0.95"></cylinder></shape></transform>
+              <transform translation="-4 0.85 -0.4"><shape><appearance USE="a_ds"></appearance><box size="0.1 0.1 0.06"></box></shape></transform>
+              <transform translation="-4 0.85 -0.4" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.04" height="0.07"></cylinder></shape></transform>
+              <transform translation="-4 0.79 -0.4"><shape><appearance USE="a_steel"></appearance><box size="0.12 0.02 0.09"></box></shape></transform>
+              <transform translation="-4 0.85 0.4"><shape><appearance USE="a_ds"></appearance><box size="0.1 0.1 0.06"></box></shape></transform>
+              <transform translation="-4 0.85 0.4" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.04" height="0.07"></cylinder></shape></transform>
+              <transform translation="-4 0.79 0.4"><shape><appearance USE="a_steel"></appearance><box size="0.12 0.02 0.09"></box></shape></transform>
+              <transform translation="-2.5 0.7 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.04" height="0.6"></cylinder></shape></transform>
+              <transform translation="-2.5 0.74 -0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="-2.5 0.74 0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="-0.8 0.7 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.04" height="0.6"></cylinder></shape></transform>
+              <transform translation="-0.8 0.74 -0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="-0.8 0.74 0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="0.9 0.7 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.04" height="0.6"></cylinder></shape></transform>
+              <transform translation="0.9 0.74 -0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="0.9 0.74 0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="2.6 0.7 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.04" height="0.6"></cylinder></shape></transform>
+              <transform translation="2.6 0.74 -0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="2.6 0.74 0.33"><shape><appearance USE="a_ds"></appearance><box size="0.03 0.08 0.03"></box></shape></transform>
+              <transform translation="-4.2 0.85 -0.385"><shape><appearance USE="a_ds"></appearance><box size="0.34 0.08 0.02"></box></shape></transform>
+              <transform translation="-4.33 0.85 -0.385" rotation="0 0 1 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.015" height="0.32"></cylinder></shape></transform>
+              <transform translation="-4.47 0.85 -0.385"><shape><appearance DEF="a_brass"><material diffuseColor="0.82 0.66 0.29" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><box size="0.03 0.05 0.05"></box></shape></transform>
+              <transform translation="-4.22 0.85 -0.385"><shape><appearance USE="a_brass"></appearance><box size="0.03 0.05 0.05"></box></shape></transform>
+              <transform translation="-4.2 0.85 0.385"><shape><appearance USE="a_ds"></appearance><box size="0.34 0.08 0.02"></box></shape></transform>
+              <transform translation="-4.33 0.85 0.385" rotation="0 0 1 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.015" height="0.32"></cylinder></shape></transform>
+              <transform translation="-4.47 0.85 0.385"><shape><appearance USE="a_brass"></appearance><box size="0.03 0.05 0.05"></box></shape></transform>
+              <transform translation="-4.22 0.85 0.385"><shape><appearance USE="a_brass"></appearance><box size="0.03 0.05 0.05"></box></shape></transform>
+              <transform translation="-4.15 1.14 0"><shape><appearance USE="a_ds"></appearance><box size="0.5 0.04 0.7"></box></shape></transform>
+              <transform translation="-4.15 1.04 -0.34"><shape><appearance USE="a_steel"></appearance><box size="0.5 0.14 0.03"></box></shape></transform>
+              <transform translation="-4.15 1.04 0.34"><shape><appearance USE="a_steel"></appearance><box size="0.5 0.14 0.03"></box></shape></transform>
+              <transform translation="4 0.77 -1.28"><shape><appearance USE="a_ds"></appearance><box size="0.38 0.86 0.78"></box></shape></transform>
+              <transform translation="4 1.18 -1.28"><shape><appearance USE="a_dark"></appearance><box size="0.42 0.1 0.74"></box></shape></transform>
+              <transform translation="4 0.36 -1.28"><shape><appearance USE="a_dark"></appearance><box size="0.42 0.1 0.74"></box></shape></transform>
+              <transform translation="4 0.77 -0.86" rotation="1 0 0 1.5708"><shape><appearance DEF="a_blue"><material diffuseColor="0.12 0.38 0.88" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><cylinder radius="0.33" height="0.08"></cylinder></shape></transform>
+              <transform translation="4 0.77 -1.7" rotation="1 0 0 1.5708"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.31" height="0.08"></cylinder></shape></transform>
+              <transform translation="4 0.77 -0.97"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -0.97"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -0.97"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.055"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.055"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.055"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.14"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.14"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.14"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.225"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.225"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.225"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.31"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.31"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.31"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.395"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.395"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.395"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.48"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.48"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.48"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 0.77 -1.565"><shape><appearance USE="a_dark"></appearance><box size="0.46 0.045 0.035"></box></shape></transform>
+              <transform translation="3.795 0.77 -1.565"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4.205 0.77 -1.565"><shape><appearance USE="a_dark"></appearance><box size="0.045 0.82 0.035"></box></shape></transform>
+              <transform translation="4 1.29 -1.26"><shape><appearance USE="a_dark"></appearance><box size="0.29 0.18 0.28"></box></shape></transform>
+              <transform translation="4 1.4 -1.26"><shape><appearance USE="a_ds"></appearance><box size="0.23 0.035 0.22"></box></shape></transform>
+              <transform translation="3.93 1.43 -1.26"><shape><appearance USE="a_brass"></appearance><cylinder radius="0.025" height="0.05"></cylinder></shape></transform>
+              <transform translation="4.07 1.43 -1.26"><shape><appearance USE="a_brass"></appearance><cylinder radius="0.025" height="0.05"></cylinder></shape></transform>
+              <transform translation="4 0.77 -1.77" rotation="1 0 0 1.5708"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.28" height="0.1"></cylinder></shape></transform>
+              <transform translation="4 0.77 -1.83" rotation="1 0 0 1.5708"><shape><appearance USE="a_ds"></appearance><cylinder radius="0.23" height="0.015"></cylinder></shape></transform>
+              <transform translation="4 0.77 -1.85" rotation="0 0 1 0"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.42 0.018"></box></shape></transform>
+              <transform translation="4 0.77 -1.85" rotation="0 0 1 0.7854"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.42 0.018"></box></shape></transform>
+              <transform translation="4 0.77 -1.85" rotation="0 0 1 1.5708"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.42 0.018"></box></shape></transform>
+              <transform translation="4 0.77 -1.85" rotation="0 0 1 2.3562"><shape><appearance USE="a_chrome"></appearance><box size="0.035 0.42 0.018"></box></shape></transform>
+              <transform translation="4 0.79 -0.77"><shape><appearance USE="a_blue"></appearance><box size="0.5 0.66 0.36"></box></shape></transform>
+              <transform translation="4 0.79 -0.54"><shape><appearance USE="a_blue"></appearance><box size="0.56 0.42 0.18"></box></shape></transform>
+              <transform translation="4 0.79 -0.43" rotation="1 0 0 1.5708"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.25" height="0.1"></cylinder></shape></transform>
+              <transform translation="4 0.79 -0.34" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.16" height="0.06"></cylinder></shape></transform>
+              <transform translation="4 0.85 -0.25" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.055" height="0.62"></cylinder></shape></transform>
+              <transform translation="4 0.85 0.04" rotation="1 0 0 1.5708"><shape><appearance USE="a_brass"></appearance><cylinder radius="0.095" height="0.06"></cylinder></shape></transform>
+              <transform translation="4 0.27 -1.28"><shape><appearance USE="a_dark"></appearance><box size="0.72 0.09 0.94"></box></shape></transform>
+              <transform translation="3.73 0.48 -1.28"><shape><appearance USE="a_dark"></appearance><box size="0.12 0.52 0.88"></box></shape></transform>
+              <transform translation="3.73 0.2 -1.28"><shape><appearance USE="a_steel"></appearance><box size="0.32 0.055 0.9"></box></shape></transform>
+              <transform translation="4.27 0.48 -1.28"><shape><appearance USE="a_dark"></appearance><box size="0.12 0.52 0.88"></box></shape></transform>
+              <transform translation="4.27 0.2 -1.28"><shape><appearance USE="a_steel"></appearance><box size="0.32 0.055 0.9"></box></shape></transform>
+              <transform translation="4 0.98 -0.44"><shape><appearance USE="a_dark"></appearance><box size="0.4 0.07 0.52"></box></shape></transform>
+              <transform translation="4 0.66 -0.44"><shape><appearance USE="a_dark"></appearance><box size="0.4 0.07 0.52"></box></shape></transform>
+              <transform translation="-2.4 0.97 -0.42"><shape><appearance USE="a_ds"></appearance><box size="0.04 0.34 0.04"></box></shape></transform>
+              <transform translation="-2.4 1.06 -0.4"><shape><appearance USE="a_dark"></appearance><box size="0.07 0.05 0.05"></box></shape></transform>
+              <transform translation="-2.4 0.79 -0.42"><shape><appearance USE="a_steel"></appearance><box size="0.08 0.015 0.1"></box></shape></transform>
+              <transform translation="-2.4 0.97 0.42"><shape><appearance USE="a_ds"></appearance><box size="0.04 0.34 0.04"></box></shape></transform>
+              <transform translation="-2.4 1.06 0.4"><shape><appearance USE="a_blue"></appearance><box size="0.07 0.05 0.05"></box></shape></transform>
+              <transform translation="-2.4 0.79 0.42"><shape><appearance USE="a_steel"></appearance><box size="0.08 0.015 0.1"></box></shape></transform>
+              <transform translation="-2.4 1.06 0" rotation="1 0 0 1.5708"><shape><appearance DEF="a_beam"><material diffuseColor="1 0.2 0.2" emissiveColor="0.6 0.12 0.12" transparency="0.5"></material></appearance><cylinder radius="0.005" height="0.76"></cylinder></shape></transform>
+              <transform translation="1.1 0.97 -0.42"><shape><appearance USE="a_ds"></appearance><box size="0.04 0.34 0.04"></box></shape></transform>
+              <transform translation="1.1 1.06 -0.4"><shape><appearance USE="a_dark"></appearance><box size="0.07 0.05 0.05"></box></shape></transform>
+              <transform translation="1.1 0.79 -0.42"><shape><appearance USE="a_steel"></appearance><box size="0.08 0.015 0.1"></box></shape></transform>
+              <transform translation="1.1 0.97 0.42"><shape><appearance USE="a_ds"></appearance><box size="0.04 0.34 0.04"></box></shape></transform>
+              <transform translation="1.1 1.06 0.4"><shape><appearance USE="a_blue"></appearance><box size="0.07 0.05 0.05"></box></shape></transform>
+              <transform translation="1.1 0.79 0.42"><shape><appearance USE="a_steel"></appearance><box size="0.08 0.015 0.1"></box></shape></transform>
+              <transform translation="1.1 1.06 0" rotation="1 0 0 1.5708"><shape><appearance USE="a_beam"></appearance><cylinder radius="0.005" height="0.76"></cylinder></shape></transform>
+              <transform translation="-1.2 0.92 -0.42"><shape><appearance USE="a_ds"></appearance><box size="0.04 0.34 0.04"></box></shape></transform>
+              <transform translation="-1.2 1.03 -0.42" rotation="1 0 0 1.5708"><shape><appearance USE="a_brass"></appearance><cylinder radius="0.02" height="0.1"></cylinder></shape></transform>
+              <transform translation="-1.2 1.03 -0.365" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.025" height="0.012"></cylinder></shape></transform>
+              <transform translation="-1.2 1.03 -0.21" rotation="1 0 0 -1.5708"><shape><appearance DEF="a_cone"><material diffuseColor="1 0.67 0.13" emissiveColor="0.6 0.402 0.078" transparency="0.75"></material></appearance><cone bottomRadius=".1" height=".3"></cone></shape></transform>
+              <transform translation="1 0.475 -0.72"><shape><appearance USE="a_ds"></appearance><box size="0.05 0.95 0.05"></box></shape></transform>
+              <transform translation="1 0.925 -0.72"><shape><appearance USE="a_steel"></appearance><box size="0.16 0.02 0.44"></box></shape></transform>
+              <transform translation="1 1.03 -0.72" rotation="1 0 0 1.5708"><shape><appearance USE="a_blue"></appearance><cylinder radius="0.045" height="0.4"></cylinder></shape></transform>
+              <transform translation="1 1.03 -0.9" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.05" height="0.03"></cylinder></shape></transform>
+              <transform translation="1 1.03 -0.54" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.05" height="0.03"></cylinder></shape></transform>
+              <transform translation="1 1.03 -0.5" rotation="1 0 0 1.5708"><shape><appearance USE="a_chrome"></appearance><cylinder radius="0.02" height="0.1"></cylinder></shape></transform>
+              <transform translation="1 1.03 -0.45"><shape><appearance USE="a_steel"></appearance><box size="0.2 0.12 0.03"></box></shape></transform>
+              <transform translation="1.05 1.075 -0.64"><shape><appearance USE="a_dark"></appearance><box size="0.04 0.03 0.1"></box></shape></transform>
+              <transform translation="1.6 0.475 -1"><shape><appearance USE="a_ds"></appearance><box size="0.05 0.95 0.05"></box></shape></transform>
+              <transform translation="1.6 0.99 -1"><shape><appearance USE="a_ds"></appearance><box size="0.14 0.07 0.16"></box></shape></transform>
+              <transform translation="1.6 1.055 -1"><shape><appearance USE="a_dark"></appearance><cylinder radius="0.035" height="0.06"></cylinder></shape></transform>
+              <transform translation="1.6 0.945 -1"><shape><appearance USE="a_steel"></appearance><box size="0.2 0.015 0.2"></box></shape></transform>
+              <transform translation="2.4 0.475 -1.45"><shape><appearance USE="a_ds"></appearance><box size="0.05 0.95 0.05"></box></shape></transform>
+              <transform translation="2.28 0.78 -1.45"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.045" height="0.16"></cylinder></shape></transform>
+              <transform translation="2.28 0.88 -1.45"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.05" height="0.03"></cylinder></shape></transform>
+              <transform translation="2.42 0.78 -1.45"><shape><appearance USE="a_steel"></appearance><cylinder radius="0.045" height="0.14"></cylinder></shape></transform>
+              <transform translation="2.42 0.88 -1.45"><shape><appearance DEF="a_red"><material diffuseColor="0.9 0.2 0.18" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><cylinder radius="0.03" height="0.04"></cylinder></shape></transform>
+              <transform translation="2.56 0.82 -1.45"><shape><appearance USE="a_ds"></appearance><cylinder radius="0.045" height="0.06"></cylinder></shape></transform>
+              <transform translation="2.56 0.93 -1.4" rotation="1 0 0 1.5708"><shape><appearance DEF="a_white"><material diffuseColor="0.92 0.93 0.95" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><cylinder radius="0.05" height="0.012"></cylinder></shape></transform>
+              <transform translation="1 0.74 0.84" rotation="1 0 0 0.4228"><shape><appearance USE="a_steel"></appearance><box size="0.36 0.025 1.12"></box></shape></transform>
+              <transform translation="0.82 0.78 0.84" rotation="1 0 0 0.4228"><shape><appearance USE="a_steel"></appearance><box size="0.02 0.08 1.12"></box></shape></transform>
+              <transform translation="1.18 0.78 0.84" rotation="1 0 0 0.4228"><shape><appearance USE="a_steel"></appearance><box size="0.02 0.08 1.12"></box></shape></transform>
+              <transform translation="4.38 0.74 0" rotation="0 0 1 -0.6275"><shape><appearance USE="a_steel"></appearance><box size="0.74 0.025 0.36"></box></shape></transform>
+              <transform translation="4.38 0.78 -0.18" rotation="0 0 1 -0.6275"><shape><appearance USE="a_steel"></appearance><box size="0.74 0.08 0.02"></box></shape></transform>
+              <transform translation="4.38 0.78 0.18" rotation="0 0 1 -0.6275"><shape><appearance USE="a_steel"></appearance><box size="0.74 0.08 0.02"></box></shape></transform>
+              <transform translation="4.9 0.01 0"><shape><appearance DEF="a_green"><material diffuseColor="0.17 0.67 0.35" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><box size="0.5 0.02 0.5"></box></shape></transform>
+              <transform translation="4.9 0.2 0.25"><shape><appearance USE="a_green"></appearance><box size="0.5 0.4 0.02"></box></shape></transform>
+              <transform translation="4.9 0.2 -0.25"><shape><appearance USE="a_green"></appearance><box size="0.5 0.4 0.02"></box></shape></transform>
+              <transform translation="4.65 0.2 0"><shape><appearance USE="a_green"></appearance><box size="0.02 0.4 0.5"></box></shape></transform>
+              <transform translation="5.15 0.2 0"><shape><appearance USE="a_green"></appearance><box size="0.02 0.4 0.5"></box></shape></transform>
+              <transform translation="1 0.01 1.62"><shape><appearance DEF="a_bred"><material diffuseColor="0.82 0.23 0.19" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><box size="0.5 0.02 0.5"></box></shape></transform>
+              <transform translation="1 0.2 1.87"><shape><appearance USE="a_bred"></appearance><box size="0.5 0.4 0.02"></box></shape></transform>
+              <transform translation="1 0.2 1.37"><shape><appearance USE="a_bred"></appearance><box size="0.5 0.4 0.02"></box></shape></transform>
+              <transform translation="0.75 0.2 1.62"><shape><appearance USE="a_bred"></appearance><box size="0.02 0.4 0.5"></box></shape></transform>
+              <transform translation="1.25 0.2 1.62"><shape><appearance USE="a_bred"></appearance><box size="0.02 0.4 0.5"></box></shape></transform>
+              <transform translation="-3.5 1.03 0"><shape><appearance DEF="a_orange"><material diffuseColor="0.9 0.64 0.24" specularColor="0.12 0.12 0.12" shininess=".45"></material></appearance><box size="0.2 0.16 0.2"></box></shape></transform>
+              <transform translation="-0.3 1.03 0"><shape><appearance DEF="a_metal"><material diffuseColor="0.6 0.64 0.68" specularColor="0.55 0.55 0.55" shininess=".45"></material></appearance><box size="0.2 0.16 0.2"></box></shape></transform>
+              <transform translation="2.7 1.03 0"><shape><appearance USE="a_orange"></appearance><box size="0.2 0.16 0.2"></box></shape></transform>
+              <transform translation="1 0.1 1.62"><shape><appearance USE="a_metal"></appearance><box size="0.2 0.16 0.2"></box></shape></transform>
+              <transform translation="4.9 0.1 0"><shape><appearance USE="a_orange"></appearance><box size="0.2 0.16 0.2"></box></shape></transform>
             </scene>
           </x3d>
           <div class="canvas-label mono">드래그: 회전 · 스크롤: 확대/축소</div>
         </div>
         <div class="step-desc">
-          <p><b style="color:var(--text);">역할.</b> 프레임, 롤러, 벨트, 분류 실린더의 상대 배치와 치수 비율을 먼저 확정하는 단계입니다. 움직임 없이 구조 자체의 정합성을 검증합니다.</p>
-          <p>X3D의 선언적 scene graph를 그대로 사용해, PLC 배선도와 함께 놓고 실제 부품 위치를 맞춰보는 용도로 활용했습니다.</p>
+          <p><b style="color:var(--text);">역할.</b> 참고 모델링(conveyor.html)의 치수를 그대로 옮긴 정적 구조 모델입니다. 프레임·레벨링 풋 지지 다리·가이드 레일, 구동/종동 풀리와 필로 블록 베어링, 하부 지지 롤러, 장력 조절 장치를 정확한 위치에 배치했습니다.</p>
+          <p>기어드 모터(냉각 리브·팬 커버·단자함·2단 감속기), 포토센서 2개와 유도형 근접센서, 공압 실린더·솔레노이드 밸브·FRL, 정상/불량 슈트와 수거함까지 구조 정합성을 확인합니다.</p>
           <div class="tag-row">
             <span class="tag">&lt;x3d&gt; scene graph</span>
             <span class="tag">no animation</span>
@@ -639,15 +942,15 @@
       </div>
       <div class="step-body">
         <div class="canvas-frame" id="threeFrame">
-          <div class="canvas-label mono">롤러 회전 · 이송물 순환 애니메이션</div>
+          <div class="canvas-label mono">투입 → 감지 → 분류 · 드래그: 회전 · 휠: 확대</div>
         </div>
         <div class="step-desc">
-          <p><b style="color:var(--text);">역할.</b> STEP 01의 구조 위에 실제 PLC 시퀀스와 동일한 타이밍으로 롤러 회전, 이송, 감지, 분류 동작을 애니메이션으로 재현합니다.</p>
-          <p>추후 실제 PLC의 입출력 신호를 WebSocket으로 받아 이 장면에 실시간 반영하는 것이 다음 확장 목표입니다.</p>
+          <p><b style="color:var(--text);">역할.</b> STEP 01의 구조에 동작을 입혀 PLC 시퀀스와 같은 순서로 재현합니다. 벨트·풀리·롤러·모터 팬이 회전하고, 일반 2개 → 금속 1개 순으로 제품이 투입됩니다.</p>
+          <p>X3(투입)·X5(금속)·X4(분류 위치) 센서가 제품 위치에서만 반응하며, 금속 제품이 분류 위치에 오면 벨트가 멈추고 Y1 실린더가 불량 수거함으로 밀어냅니다.</p>
           <div class="tag-row">
             <span class="tag">requestAnimationFrame</span>
-            <span class="tag">PLC 타이밍 동기화 (예정)</span>
-            <span class="tag">실시간 모니터링 확장 예정</span>
+            <span class="tag">X3 · X4 · X5 / Y0 · Y1</span>
+            <span class="tag">드래그 회전 · 휠 확대</span>
           </div>
         </div>
       </div>
@@ -659,7 +962,7 @@
 <!-- ============ CONTROL LOGIC ============ -->
 <section id="control">
   <div class="wrap">
-    <div class="kicker">03 · CONTROL LOGIC</div>
+    <div class="kicker">04 · CONTROL LOGIC</div>
     <h2>PLC I/O 매핑과 래더 로직</h2>
     <p class="lede">모터 구동 조건과 분류 조건을 정리한 I/O 표와, 핵심 시퀀스를 단순화한 래더 다이어그램입니다.</p>
 
@@ -709,7 +1012,7 @@
 <!-- ============ TIMELINE ============ -->
 <section id="timeline" style="background:var(--bg-raised); border-top:1px solid var(--line);">
   <div class="wrap">
-    <div class="kicker">04 · PROJECT TIMELINE</div>
+    <div class="kicker">05 · PROJECT TIMELINE</div>
     <h2>캡스톤디자인 진행 단계</h2>
 
     <div class="timeline">
@@ -775,107 +1078,157 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-  const frame = document.getElementById('threeFrame');
+const frame=document.getElementById('threeFrame');
+if(!window.THREE){frame.insertAdjacentHTML('beforeend','<div style="color:#9aa1a8;padding:20px;font-size:13px">three.js 로드 실패</div>');return}
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+frame.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0f11);
+const camera=new THREE.PerspectiveCamera(42,4/3,.05,80);
+/* 금속 반사용 환경맵 */
+(function(){const es=new THREE.Scene(),c=document.createElement('canvas');c.width=16;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,128);
+gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#9aa6b4');gr.addColorStop(1,'#2a3038');g.fillStyle=gr;g.fillRect(0,0,16,128);
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+es.add(new THREE.Mesh(new THREE.SphereGeometry(30,24,12),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.03).texture;pm.dispose()})();
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.7));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,8,6);scene.add(dl);
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0f11);
+const mt=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const M={steel:mt(0xaeb6bf,.9,.3),ds:mt(0x5d6670,.85,.4),chrome:mt(0xf0f3f6,1,.12),brass:mt(0xd1a84b,.9,.3),dark:mt(0x20242a,.3,.5),
+blue:mt(0x1f64e0,.4,.25),red:mt(0xe5352f,.3,.3),rub:mt(0x1b1e22,0,.9),floor:mt(0x2a3038,.1,.85),white:mt(0xeceff2,0,.5),
+green:mt(0x2faa5a,0,.5),bred:mt(0xd23a30,0,.5)};
+const rig=new THREE.Group();scene.add(rig);
+const add=(o,x,y,z,p)=>{o.position.set(x,y,z);(p||rig).add(o);return o};
+const bx=(w,h,d,m,x,y,z,p)=>add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),x,y,z,p);
+const cyG=(r,h,s)=>new THREE.CylinderGeometry(r,r,h,s||24);
+const cz=(r,h,m,x,y,z,p,s)=>{const o=add(new THREE.Mesh(cyG(r,h,s),m),x,y,z,p);o.rotation.x=Math.PI/2;return o};
+const cx=(r,h,m,x,y,z,p,s)=>{const o=add(new THREE.Mesh(cyG(r,h,s),m),x,y,z,p);o.rotation.z=Math.PI/2;return o};
+const cy=(r,h,m,x,y,z,p,s)=>add(new THREE.Mesh(cyG(r,h,s),m),x,y,z,p);
+const grp=(x,y,z,p)=>add(new THREE.Group(),x,y,z,p);
+const BY=.95,PS1X=-2.4,PRX=-1.2,PS2X=1.1,PUX=1,HEAD0=-.46,STROKE=.8;
 
-  const camera = new THREE.PerspectiveCamera(45, frame.clientWidth / frame.clientHeight, 0.1, 100);
+/* ===== 바닥 · 프레임 · 다리 · 가이드 레일 ===== */
+bx(11.6,.04,5,M.floor,.4,-.02,.1);
+[-1,1].forEach(s=>{bx(8.6,.14,.06,M.steel,0,.84,s*.34);bx(8.6,.025,.075,M.ds,0,.77,s*.34);bx(8.6,.025,.075,M.ds,0,.91,s*.34)});
+[-3.8,-1.3,1.3,3.8].forEach(x=>{bx(.05,.05,.68,M.steel,x,.5,0);[-1,1].forEach(s=>{bx(.07,.7,.07,M.steel,x,.41,s*.34);cy(.055,.02,M.dark,x,.01,s*.34);cy(.012,.09,M.chrome,x,.065,s*.34);bx(.09,.012,.09,M.ds,x,.06,s*.34)})});
+[-4.28,4.28].forEach(x=>bx(.05,.05,.68,M.steel,x,.84,0));
+bx(7.8,.06,.03,M.chrome,0,.98,-.335);bx(4.3,.06,.03,M.chrome,-1.75,.98,.335);bx(2.3,.06,.03,M.chrome,2.75,.98,.335);
+[-3.8,-1.6,.3,1.7,3.8].forEach(x=>{bx(.03,.1,.03,M.steel,x,.93,-.335);if(x<.4||x>1.6)bx(.03,.1,.03,M.steel,x,.93,.335)});
+bx(.5,.04,.7,M.ds,-4.15,1.14,0);[-1,1].forEach(s=>bx(.5,.14,.03,M.steel,-4.15,1.04,s*.34));
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(frame.clientWidth, frame.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  frame.appendChild(renderer.domElement);
+/* ===== 벨트 (상부 운반 · 하부 복귀) ===== */
+function beltTex(){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');
+g.fillStyle='#14171b';g.fillRect(0,0,128,64);g.fillStyle='#262b31';for(let i=0;i<4;i++)g.fillRect(i*32+3,0,10,64);g.fillStyle='#0b0d10';g.fillRect(0,0,128,3);g.fillRect(0,61,128,3);
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(20,1);t.encoding=THREE.sRGBEncoding;return t}
+const tTop=beltTex(),tBot=beltTex();
+const bt=add(new THREE.Mesh(new THREE.PlaneGeometry(8,.6),new THREE.MeshStandardMaterial({map:tTop,roughness:.85})),0,BY+.001,0);bt.rotation.x=-Math.PI/2;
+const bb=add(new THREE.Mesh(new THREE.PlaneGeometry(8,.6),new THREE.MeshStandardMaterial({map:tBot,roughness:.85})),0,.749,0);bb.rotation.x=Math.PI/2;
 
-  // 조명
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
-  key.position.set(4, 6, 5);
-  scene.add(key);
-  scene.add(new THREE.AmbientLight(0x445566, 0.9));
+/* ===== 풀리 · 베어링 · 롤러 · 장력 조절 ===== */
+const spin=[];
+[[4,1],[-4,0]].forEach(([x,drv])=>{const sp=grp(x,.85,0);cz(.1,.62,M.rub,0,0,0,sp,32);[-1,1].forEach(s=>cz(.105,.02,M.steel,0,0,s*.31,sp,32));
+cz(.02,.95,M.chrome,0,0,0,sp,12);bx(.2,.025,.03,M.ds,0,0,.325,sp);bx(.025,.2,.03,M.ds,0,0,.325,sp);if(drv)cz(.02,.3,M.chrome,0,0,-.62,sp,12);spin.push(sp);
+[-1,1].forEach(s=>{bx(.1,.1,.06,M.ds,x,.85,s*.4);cz(.04,.07,M.chrome,x,.85,s*.4,null,16);bx(.12,.02,.09,M.steel,x,.79,s*.4)})});
+[-2.5,-.8,.9,2.6].forEach(x=>{const r=grp(x,.7,0);cz(.04,.6,M.steel,0,0,0,r,16);spin.push(r);[-1,1].forEach(s=>bx(.03,.08,.03,M.ds,x,.74,s*.33))});
+[-1,1].forEach(s=>{bx(.34,.08,.02,M.ds,-4.2,.85,s*.385);cx(.015,.32,M.chrome,-4.33,.85,s*.385,null,10);bx(.03,.05,.05,M.brass,-4.47,.85,s*.385);bx(.03,.05,.05,M.brass,-4.22,.85,s*.385)});
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0x5a86a6, metalness: 0.4, roughness: 0.5 });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x1a1d20, metalness: 0.2, roughness: 0.8 });
-  const belt  = new THREE.MeshStandardMaterial({ color: 0x25292d, metalness: 0.1, roughness: 0.9 });
-  const boxOrange = new THREE.MeshStandardMaterial({ color: 0xc1502e, roughness: 0.6 });
-  const boxYellow = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.6 });
+/* ===== 기어드 모터 (출력축 → 구동 풀리) ===== */
+const mg=grp(0,0,-.24);
+bx(.38,.86,.78,M.ds,4,.77,-1.04,mg);bx(.42,.1,.74,M.dark,4,1.18,-1.04,mg);bx(.42,.1,.74,M.dark,4,.36,-1.04,mg);
+cz(.33,.08,M.blue,4,.77,-.62,mg,32);cz(.31,.08,M.dark,4,.77,-1.46,mg,32);
+for(let i=0;i<8;i++){const z=-.73-i*.085;bx(.46,.045,.035,M.dark,4,.77,z,mg);bx(.045,.82,.035,M.dark,3.795,.77,z,mg);bx(.045,.82,.035,M.dark,4.205,.77,z,mg)}
+bx(.29,.18,.28,M.dark,4,1.29,-1.02,mg);bx(.23,.035,.22,M.ds,4,1.4,-1.02,mg);[-.07,.07].forEach(d=>cy(.025,.05,M.brass,4+d,1.43,-1.02,mg,12));
+cz(.28,.1,M.dark,4,.77,-1.53,mg,32);cz(.23,.015,M.ds,4,.77,-1.59,mg);
+const fan=grp(4,.77,-1.61,mg);for(let a=0;a<4;a++){const f=bx(.035,.42,.018,M.chrome,0,0,0,fan);f.rotation.z=a*Math.PI/4}spin.push(fan);
+bx(.5,.66,.36,M.blue,4,.79,-.53,mg);bx(.56,.42,.18,M.blue,4,.79,-.3,mg);cz(.25,.1,M.steel,4,.79,-.19,mg,32);cz(.16,.06,M.chrome,4,.79,-.1,mg);
+cz(.055,.62,M.chrome,4,.85,-.01,mg,20);cz(.095,.06,M.brass,4,.85,.28,mg,20);
+bx(.72,.09,.94,M.dark,4,.27,-1.04,mg);[-1,1].forEach(s=>{bx(.12,.52,.88,M.dark,4+s*.27,.48,-1.04,mg);bx(.32,.055,.9,M.steel,4+s*.27,.2,-1.04,mg)});
+bx(.4,.07,.52,M.dark,4,.98,-.2,mg);bx(.4,.07,.52,M.dark,4,.66,-.2,mg);
 
-  const rig = new THREE.Group();
-  scene.add(rig);
+/* ===== 센서: 포토센서 X3·X4 / 유도형 근접센서 X5 ===== */
+const beams=[PS1X,PS2X].map(x=>{[-1,1].forEach(s=>{bx(.04,.34,.04,M.ds,x,.97,s*.42);bx(.07,.05,.05,s>0?M.blue:M.dark,x,1.06,s*.4);bx(.08,.015,.1,M.steel,x,.79,s*.42)});
+const bm=new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.5});cz(.005,.76,bm,x,1.06,0,null,8);return bm});
+bx(.04,.34,.04,M.ds,PRX,.92,-.42);cz(.02,.1,M.brass,PRX,1.03,-.42,null,16);cz(.025,.012,M.chrome,PRX,1.03,-.365,null,16);
+const coneG=new THREE.ConeGeometry(.1,.3,20,1,true);coneG.translate(0,-.15,0);
+const coneM=new THREE.MeshBasicMaterial({color:0xffaa22,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
+const cone=add(new THREE.Mesh(coneG,coneM),PRX,1.03,-.36);cone.rotation.x=-Math.PI/2;
 
-  // 다리
-  [[-3.4, 0.9], [3.4, 0.9], [-3.4, -0.9], [3.4, -0.9]].forEach(([x, z]) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.8, 0.18), dark);
-    leg.position.set(x, -0.9, z);
-    rig.add(leg);
-  });
+/* ===== 공압: 실린더 · 솔레노이드 밸브 · FRL ===== */
+bx(.05,.95,.05,M.ds,PUX,.475,-.72);bx(.16,.02,.44,M.steel,PUX,.925,-.72);
+cz(.045,.4,M.blue,PUX,1.03,-.72);cz(.05,.03,M.chrome,PUX,1.03,-.9);cz(.05,.03,M.chrome,PUX,1.03,-.54);bx(.04,.03,.1,M.dark,PUX+.05,1.075,-.64);
+const rod=add(new THREE.Mesh(cyG(.02,1,14),M.chrome),PUX,1.03,-.5);rod.rotation.x=Math.PI/2;
+const head=bx(.2,.12,.03,M.steel,PUX,1.03,HEAD0);
+bx(.05,.95,.05,M.ds,1.6,.475,-1);bx(.14,.07,.16,M.ds,1.6,.99,-1);cy(.035,.06,M.dark,1.6,1.055,-1);bx(.2,.015,.2,M.steel,1.6,.945,-1);
+const vLed=new THREE.MeshStandardMaterial({color:0x222222,emissive:0x39ff7a,emissiveIntensity:0});add(new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),vLed),1.64,.995,-.92);
+bx(.05,.95,.05,M.ds,2.4,.475,-1.45);cy(.045,.16,new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.55,roughness:.1}),2.28,.78,-1.45);cy(.05,.03,M.steel,2.28,.88,-1.45);
+cy(.045,.14,M.steel,2.42,.78,-1.45);cy(.03,.04,M.red,2.42,.88,-1.45);cy(.045,.06,M.ds,2.56,.82,-1.45);cz(.05,.012,M.white,2.56,.93,-1.4);
 
-  // 벨트 상판
-  const beltTop = new THREE.Mesh(new THREE.BoxGeometry(7, 0.12, 1.8), belt);
-  beltTop.position.y = 0.08;
-  rig.add(beltTop);
+/* ===== 슈트 · 수거함 ===== */
+const ca=Math.atan2(.45,1),cb=Math.atan2(.45,.62);
+bx(.36,.025,1.12,M.steel,PUX,.74,.84).rotation.x=ca;[-1,1].forEach(s=>bx(.02,.08,1.12,M.steel,PUX+s*.18,.78,.84).rotation.x=ca);
+bx(.74,.025,.36,M.steel,4.38,.74,0).rotation.z=-cb;[-1,1].forEach(s=>bx(.74,.08,.02,M.steel,4.38,.78,s*.18).rotation.z=-cb);
+[[4.9,0,M.green],[PUX,1.62,M.bred]].forEach(([x,z,m])=>{bx(.5,.02,.5,m,x,.01,z);bx(.5,.4,.02,m,x,.2,z+.25);bx(.5,.4,.02,m,x,.2,z-.25);bx(.02,.4,.5,m,x-.25,.2,z);bx(.02,.4,.5,m,x+.25,.2,z)});
 
-  // 롤러
-  const rollerGeo = new THREE.CylinderGeometry(0.28, 0.28, 2.0, 24);
-  const rollerL = new THREE.Mesh(rollerGeo, steel);
-  rollerL.rotation.z = Math.PI / 2;
-  rollerL.position.set(-3.5, 0.08, 0);
-  rig.add(rollerL);
+/* ===== 제품 · PLC 시퀀스 시뮬레이션 ===== */
+const iN=mt(0xe6a23c,.1,.5),iM=mt(0x9aa3ad,.95,.22),items=[],bins={n:[],d:[]},cnt={n:0,d:0},sig={X3:0,X4:0,X5:0};
+let seq=0,spawnT=.8,vb=0,cylS=0,cylPh=0,cylT=0,pushIt=null;
+const L=(a,b,u)=>a+(b-a)*u;
+function spawn(){if(items.some(i=>i.st==='belt'&&i.x<-3.3))return;const metal=seq++%3===2,m=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.2),metal?iM:iN);
+if(metal)bx(.205,.03,.205,M.dark,0,0,0,m);rig.add(m);items.push({x:-3.8,y:BY+.08,z:0,metal,st:'belt',m,det:false})}
+function chute(it,k){it.st='chute';it.k=k;it.t=0;it.p0={x:it.x,y:it.y,z:it.z};
+if(k==='n'){it.p1={x:4.62,y:.58,z:0};it.p2={x:4.9+(Math.random()-.5)*.12,y:.2,z:(Math.random()-.5)*.14}}
+else{it.p1={x:it.x,y:.58,z:1.3};it.p2={x:PUX+(Math.random()-.5)*.12,y:.2,z:1.62+(Math.random()-.5)*.1}}}
+function sim(dt){
+spawnT-=dt;if(spawnT<=0){spawn();spawnT=2.3}
+if(cylPh===1){cylT+=dt;cylS=Math.min(1,cylT/.42);if(cylS>=1){cylPh=2;cylT=0}}
+else if(cylPh===2){cylT+=dt;if(cylT>.3){cylPh=3;cylT=0}}
+else if(cylPh===3){cylT+=dt;cylS=Math.max(0,1-cylT/.42);if(cylS<=0){cylPh=0;pushIt=null}}
+vb=cylPh?0:.7;sig.X3=sig.X4=sig.X5=0;
+for(const it of items){
+ if(it.st==='belt'){it.x+=vb*dt;
+  if(Math.abs(it.x-PS1X)<.1)sig.X3=1;
+  if(it.metal&&Math.abs(it.x-PRX)<.1){sig.X5=1;it.det=true}
+  if(Math.abs(it.x-PS2X)<.1)sig.X4=1;
+  if(it.det&&!cylPh&&!pushIt&&it.x>=PS2X-.02){cylPh=1;cylT=0;pushIt=it;it.x=PS2X}
+  if(pushIt===it){const hz=HEAD0+cylS*STROKE;if(hz+.12>it.z)it.z=hz+.12;it.m.rotation.y+=dt*3}
+  if(it.z>.33)chute(it,'d');else if(it.x>4.02)chute(it,'n')}
+ else if(it.st==='chute'){it.t+=dt;let a,b,u;const d1=.75,d2=.38;
+  if(it.t<d1){u=it.t/d1;u=u*u*.6+u*.4;a=it.p0;b=it.p1}else{u=Math.min(1,(it.t-d1)/d2);u*=u;a=it.p1;b=it.p2}
+  it.x=L(a.x,b.x,u);it.y=L(a.y,b.y,u);it.z=L(a.z,b.z,u);it.m.rotation.z+=dt*(it.k==='n'?-2:0);it.m.rotation.x+=dt*(it.k==='d'?2:0);
+  if(it.t>=d1+d2){it.st='box';cnt[it.k]++;const l=bins[it.k];l.push(it);if(l.length>6){const o=l.shift();rig.remove(o.m);items.splice(items.indexOf(o),1)}}}
+ it.m.position.set(it.x,it.y,it.z)}
+const hz=HEAD0+cylS*STROKE;head.position.z=hz;rod.scale.y=Math.max(.01,hz+.54);rod.position.z=(hz-.54)/2;
+beams[0].color.setHex(sig.X3?0x2cff7a:0xff3030);beams[1].color.setHex(sig.X4?0x2cff7a:0xff3030);coneM.opacity=sig.X5?.6:.25;vLed.emissiveIntensity=cylPh&&cylPh<3?2:0;
+const w=vb/.1;spin.forEach(s=>s.rotation.z-=w*sim.dtv);
+const o=-vb*sim.dtv/.4;tTop.offset.x+=o;tBot.offset.x-=o}
 
-  const rollerR = rollerL.clone();
-  rollerR.position.x = 3.5;
-  rig.add(rollerR);
+/* ===== 신호 표시(HUD) ===== */
+const st=document.createElement('style');st.textContent='.hud{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap;max-width:calc(100% - 20px);pointer-events:none;font:600 10.5px "IBM Plex Mono",monospace}.hud span{padding:3px 7px;border:1px solid #2c3238;background:rgba(13,15,17,.82);color:#9aa1a8}.hud span.on{color:#0d0f11;background:#f2b705;border-color:#f2b705}';document.head.appendChild(st);
+const hud=document.createElement('div');hud.className='hud';frame.appendChild(hud);
+const chips={};['X3 투입','X5 금속','X4 분류','Y0 모터','Y1 실린더'].forEach(n=>{const s=document.createElement('span');s.textContent=n;hud.appendChild(s);chips[n.slice(0,2)]=s});
+const cn=document.createElement('span');hud.appendChild(cn);
 
-  // 이송물 (컨베이어를 따라 순환)
-  const items = [];
-  const itemMats = [boxOrange, boxYellow, boxOrange];
-  for (let i = 0; i < 3; i++) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), itemMats[i]);
-    m.userData.offset = i * 2.4;
-    rig.add(m);
-    items.push(m);
-  }
+/* ===== 궤도 카메라 (드래그 회전 · 휠/핀치 확대) ===== */
+const cam={yaw:.35,pitch:.36,dist:11.5},tg=new THREE.Vector3(.4,.75,0),ptr=new Map();let pd=0;
+function place(){const c=Math.cos(cam.pitch);camera.position.set(tg.x+cam.dist*Math.sin(cam.yaw)*c,tg.y+cam.dist*Math.sin(cam.pitch),tg.z+cam.dist*Math.cos(cam.yaw)*c);camera.lookAt(tg)}
+const cv=renderer.domElement;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});pd=0});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+ if(ptr.size===2){const q=[...ptr.values()],d0=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);p.x=e.clientX;p.y=e.clientY;const q2=[...ptr.values()],d1=Math.hypot(q2[0].x-q2[1].x,q2[0].y-q2[1].y);cam.dist=Math.min(18,Math.max(4,cam.dist*d0/d1));return}
+ cam.yaw-=(e.clientX-p.x)*.006;cam.pitch=Math.min(1.4,Math.max(.05,cam.pitch+(e.clientY-p.y)*.006));p.x=e.clientX;p.y=e.clientY});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>ptr.delete(e.pointerId)));
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.min(18,Math.max(4,cam.dist*(1+e.deltaY*.001)))},{passive:false});
+function resize(){const w=frame.clientWidth,h=frame.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
 
-  // 분류 실린더
-  const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.0, 16), new THREE.MeshStandardMaterial({color:0x8b929a, metalness:0.5, roughness:0.4}));
-  cylinder.rotation.x = Math.PI / 2;
-  cylinder.position.set(0.6, 0.5, 1.1);
-  rig.add(cylinder);
-
-  camera.position.set(0, 2.6, 7.5);
-  camera.lookAt(0, 0.2, 0);
-
-  const travel = 3.3; // 좌우 이동 한계
-  let t = 0;
-
-  function animate(){
-    requestAnimationFrame(animate);
-    t += 0.016;
-
-    rollerL.rotation.x += 0.06;
-    rollerR.rotation.x += 0.06;
-
-    items.forEach((m) => {
-      const local = ((t * 0.9 + m.userData.offset) % (travel * 2)) - travel;
-      m.position.x = local;
-      m.position.y = 0.45;
-      m.position.z = 0;
-    });
-
-    cylinder.position.z = 1.1 + Math.sin(t * 1.4) * 0.15;
-
-    rig.rotation.y = Math.sin(t * 0.15) * 0.35;
-
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  window.addEventListener('resize', () => {
-    const w = frame.clientWidth, h = frame.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  });
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;sim.dtv=dt;sim(dt);
+ chips.X3.classList.toggle('on',!!sig.X3);chips.X5.classList.toggle('on',!!sig.X5);chips.X4.classList.toggle('on',!!sig.X4);chips.Y0.classList.toggle('on',vb>0);chips.Y1.classList.toggle('on',cylPh>0&&cylPh<3);
+ cn.textContent='정상 '+cnt.n+' · 불량 '+cnt.d;place();renderer.render(scene,camera)})(last);
 })();
+
 </script>
 
 </body>

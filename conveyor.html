@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>벨트 컨베이어 자동분류 디지털 트윈</title>
+<style>
+:root{--glass:rgba(13,21,33,.80);--line:rgba(255,255,255,.14);--acc:#3aa0ff;--ok:#38d27a;--warn:#ffb020;--err:#ff5b50}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#d7dde3;color:#203044;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px #0006}
+.theory{position:fixed;z-index:40;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#1f7ae0,#2cb1ff);color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 6px 20px #1f7ae055;border:1px solid #ffffff55;letter-spacing:.2px}
+.theory:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.theory:active{transform:translateY(0)}
+#title{position:fixed;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));padding:9px 14px;max-width:calc(100% - 170px)}
+#title b{font-size:15px}
+#title small{display:block;color:#9fb2c6;font-size:11.5px;margin-top:1px}
+#panel{position:fixed;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));width:356px;max-height:calc(100% - 150px - env(safe-area-inset-top));overflow:auto;padding:0;touch-action:pan-y}
+#panel summary{cursor:pointer;padding:12px 15px;font-weight:850;font-size:14px;list-style:none;user-select:none;background:linear-gradient(135deg,rgba(28,62,92,.96),rgba(17,29,45,.96));border-radius:14px}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary::after{content:"▾";float:right;color:#9fb2c6}
+#panel:not([open]) summary::after{content:"▸"}
+.sec{padding:12px 14px;border-top:1px solid rgba(255,255,255,.11);background:rgba(10,20,32,.22)}
+.sec h4{margin:0 0 9px;padding-left:9px;border-left:3px solid var(--acc);font-size:12px;color:#d6e9fa;letter-spacing:.5px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+button.b{flex:1 1 auto;min-height:36px;border:1px solid var(--line);background:#1b2a3d;color:#e9f0f8;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .16s,border-color .16s,transform .08s}
+button.b:active{transform:translateY(1px)}
+button.b:hover{background:#243a54}
+button.b.on{background:#1f7ae0;border-color:#7cc0ff}
+button.b.hold:active,button.b.hold.down{background:#2e8b57;border-color:#8ff0b8}
+button.b.stop:active,button.b.stop.down{background:#a8322b;border-color:#ff9a92}
+button.b.warn{background:#4a3a14;border-color:#c99a2e}
+.sl{display:grid;grid-template-columns:100px 1fr 54px;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#c9d6e4}
+.sl input{width:100%;accent-color:#3aa0ff;cursor:pointer}.sl>span:last-child{text-align:right;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.settingHint{margin:-2px 0 5px;color:#91abc1;font-size:10.5px;line-height:1.4}
+#check{list-style:none;margin:6px 0 0;padding:0;font-size:12px;line-height:1.55;color:#b9c8d8}
+#check li{display:flex;gap:6px}
+#check li i{font-style:normal;width:16px;text-align:center;color:#6c7e92}
+#check li.ok{color:#d9ffe9}
+#check li.ok i{color:var(--ok)}
+#pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#16202e;border:1px solid var(--line);color:#9fb2c6}
+.pill i{width:9px;height:9px;border-radius:50%;background:#46566a;display:inline-block}
+.pill.on{color:#fff}
+.pill.on i{box-shadow:0 0 8px currentColor}
+#pBr.on i{background:#ffd23a;color:#ffd23a}
+#pMc.on i{background:#4aa8ff;color:#4aa8ff}
+#pY.on i{background:#ffa51f;color:#ffa51f}
+#pD.on i{background:#35ff7a;color:#35ff7a}
+#pTr.on i{background:#c77aff;color:#c77aff}
+#bar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(820px,calc(100% - 24px));padding:10px 14px;pointer-events:none}
+#msg{font-size:13.5px;font-weight:700}
+#msg.ok{color:#8bf0b4}#msg.err{color:#ff8d84}#msg.warn{color:#ffd27a}
+#path{font-size:12px;color:#9fc4e8;margin-top:3px}
+#hint{position:fixed;z-index:10;right:calc(12px + env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));font-size:11.5px;color:#9fb2c6;text-align:right;line-height:1.5;pointer-events:none;text-shadow:0 1px 3px #000}
+@media(max-width:760px){
+ #panel{width:calc(100% - 24px);max-height:48%}
+ #title{max-width:calc(100% - 150px)}
+ #title small{display:none}
+ .theory{padding:9px 14px;font-size:14px}
+ #hint{display:none}
+}
+
+#theoryWrap{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#edf2f7}
+#theoryWrap.open{display:flex}
+#theoryBar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#123b63;color:#fff;font-weight:800;font-size:15px}
+#theoryBar button{border:0;border-radius:999px;padding:8px 16px;background:#fff;color:#123b63;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+#theoryFrame{flex:1 1 auto;width:100%;border:0;background:#edf2f7}
+
+#mon{position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:310px;max-height:calc(100% - 170px - env(safe-area-inset-top));overflow:auto;padding:0;touch-action:pan-y}
+#mon summary{cursor:pointer;padding:10px 14px;font-weight:800;font-size:14px;list-style:none;user-select:none}
+#mon summary::-webkit-details-marker{display:none}
+#monBody{padding:4px 14px 12px;border-top:1px solid var(--line);font-size:12px}
+.mh{margin:9px 0 5px;font-size:11.5px;color:#8fb4d8;font-weight:800}
+.pw{display:flex;flex-wrap:wrap;gap:5px}
+.pill.x.on i{background:#35ff7a;color:#35ff7a}.pill.y.on i{background:#ffa51f;color:#ffa51f}
+#stp,#lad{margin:0;padding-left:18px;color:#9fb2c6;line-height:1.55}
+#lad{list-style:none;padding-left:0}#lad li{padding:2px 6px;border-left:3px solid #2c3d52;margin-bottom:3px;font-size:11.5px}
+#lad li.on{color:#fff;border-left-color:#ffa51f;background:#ffa51f1a}
+#stp li.cur{color:#fff;font-weight:800;background:#3aa0ff33;border-radius:4px}
+#info{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));max-width:min(560px,calc(100% - 24px));padding:10px 14px;display:none;font-size:13px;line-height:1.5;background:var(--glass);border:1px solid var(--line);border-radius:12px;pointer-events:none}
+#info span{color:#b9c8d8}
+.driveReadout{position:fixed;z-index:20;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:310px;padding:12px 14px;font-size:12px}
+.driveReadout h4{margin:0 0 8px;color:#8fb4d8;font-size:11.5px;letter-spacing:.4px}.driveGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.driveCell{background:#101a27;border:1px solid var(--line);padding:7px 6px}.driveCell b{display:block;font-size:16px;color:#fff;margin-top:2px}.driveCell small{color:#9fb2c6}.driveCell.trip b{color:#ff8077}.driveReadout input{width:100%;accent-color:#3aa0ff}.driveReadout .rangeLine{display:flex;align-items:center;gap:8px;margin-top:8px;color:#b9c8d8}.driveReadout .rangeLine span{min-width:38px;text-align:right;color:#fff;font-weight:800}.setInput{width:72px!important;padding:5px 6px;border:1px solid #58718a;border-radius:5px;background:#0d1722;color:#fff;font-weight:800;text-align:right}.driveState{margin-top:8px;color:#8bf0b4;font-weight:800}.driveState.trip{color:#ff8d84}
+.scada{position:fixed;z-index:20;left:calc(12px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:360px;padding:0;overflow:hidden}.scada summary{cursor:pointer;padding:10px 14px;font-weight:800;font-size:13px;list-style:none}.scada summary::-webkit-details-marker{display:none}.scada summary:after{content:'▾';float:right;color:#9fb2c6}.scada:not([open]) summary:after{content:'▸'}.scadaBody{border-top:1px solid var(--line);padding:10px 12px}.scadaCanvas{display:block;width:100%;height:132px;background:#09121b;border:1px solid #2e4152}.scadaLegend{display:flex;justify-content:space-between;color:#9fb2c6;font-size:10px;margin-top:4px}.scadaEvents{margin-top:8px;max-height:64px;overflow:auto;color:#c9d6e4;font-size:10.5px;line-height:1.45}.scadaEvents div{border-left:2px solid #3aa0ff;padding-left:6px;margin:2px 0}.scadaEvents .bad{border-color:#ff5b50;color:#ffaaa4}.scadaEvents .good{border-color:#38d27a;color:#a9f4c4}
+@media(max-width:760px){#mon{width:calc(100% - 24px);top:auto;bottom:calc(92px + env(safe-area-inset-bottom));max-height:38%}}
+.fc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;opacity:.5;transition:all .2s}
+.fc i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.fc.on{opacity:1;color:#fff;border-color:var(--c);background:rgba(255,255,255,.08);box-shadow:0 0 12px var(--c)}
+#fstat{margin-top:8px;font-size:12.5px;font-weight:800;color:#35ff7a;line-height:1.45}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<a class="theory" id="theoryBtn" href="#" title="PLC 입출력·래더 이론 보기">📘 이론설명</a>
+
+<div id="title" class="glass"><b>🏭 벨트 컨베이어 자동분류 디지털 트윈</b><small>투입 → 감지 → 판별 → 분류 → 배출 · PLC(X/Y) 연동 시뮬레이션</small></div>
+
+<details id="panel" class="glass" open>
+ <summary>제어반 설정 · 운전 화면</summary>
+ <div class="sec"><h4>① 운전 제어</h4>
+  <div class="row"><button class="b hold" id="btnStart">▶ 기동</button><button class="b stop" id="btnStop">■ 정지</button></div>
+  <div class="row" style="margin-top:6px"><button class="b" id="btnEst">비상정지</button></div>
+  <div class="row" style="margin-top:6px"><button class="b" id="btnMode">자동 모드 (PLC 제어)</button></div>
+  <div class="row" style="margin-top:6px"><button class="b" id="btnMan0">수동 벨트 ON/OFF</button><button class="b" id="btnMan1">수동 실린더 전진</button></div>
+  <div class="row" style="margin-top:8px;align-items:center"><span style="font-size:12px;color:#c9d6e4;flex:1">실린더 작동 <b id="cylCountRead" style="color:#fff;font-size:15px">0</b>회</span><button class="b" id="btnCylReset">카운터 리셋</button></div>
+ </div>
+ <div class="sec"><h4>② 공정 설정</h4>
+  <div class="settingHint">슬라이더를 조절하면 컨베이어 속도와 센서·실린더 동작 조건에 즉시 반영됩니다.</div>
+  <div class="sl"><span>벨트 속도</span><input id="beltSpeedRange" type="range" min="25" max="150" step="5" value="100"><span id="beltSpeedRead">100%</span></div>
+  <div class="sl"><span>센서 감지범위</span><input id="sensorRangeRange" type="range" min="5" max="30" step="1" value="10"><span id="sensorRangeRead">10 cm</span></div>
+  <div class="sl"><span>센서 감도</span><input id="sensorSensitivityRange" type="range" min="50" max="150" step="5" value="100"><span id="sensorSensitivityRead">100%</span></div>
+  <div class="sl"><span>실린더 작동시간</span><input id="cylTimingRange" type="range" min="20" max="100" step="5" value="42"><span id="cylTimingRead">0.42 s</span></div>
+ </div>
+ <div class="sec"><h4>③ 제품 투입</h4>
+  <div class="row"><button class="b on" id="btnAuto">자동 투입 ON</button></div>
+  <div style="font-size:11.5px;color:#9fb2c6;margin-top:6px">일반 2개 → 금속 1개 순서로 반복 투입됩니다. (벨트 가동 중)</div>
+ </div>
+ <div class="sec"><h4>④ 3D 관찰</h4>
+  <div class="row"><button class="b" id="btnExp">분해 보기 OFF</button><button class="b on" id="btnSens">센서 감지영역 ON</button></div>
+  <div class="row" style="margin-top:6px"><button class="b on" id="btnSig">신호 흐름 ON</button><button class="b" id="btnDoor">제어반 문 닫기</button></div>
+  <div class="row" style="margin-top:6px"><button class="b" data-v="all">전체</button><button class="b" data-v="sort">분류부</button><button class="b" data-v="cab">제어반</button><button class="b" data-v="motor">모터</button><button class="b" data-v="detail">연결부</button></div>
+  <div style="font-size:11.5px;color:#9fb2c6;margin-top:6px">부품을 클릭하면 명칭·역할이 표시됩니다.</div>
+ </div>
+ <div class="sec"><h4>⑤ 고장 상태 (랜덤 발생)</h4>
+  <div class="pw"><span class="fc" id="fcjam" style="--c:#ff5a4d"><i></i>제품 걸림</span><span class="fc" id="fcsensor" style="--c:#ffb020"><i></i>센서 미감지</span><span class="fc" id="fccyl" style="--c:#b46bff"><i></i>실린더 실패</span></div>
+  <div id="fstat">정상 운전</div>
+  <div class="row" style="margin-top:6px"><button class="b warn" id="btnFix">🔧 고치기</button><button class="b on" id="btnRnd">랜덤 고장 ON</button></div>
+ </div>
+ <div class="sec"><h4>⑥ 조명 설정</h4>
+  <div class="row"><button class="b on" id="btnLight">형광등 ON</button></div>
+  <div class="sl"><span>밝기</span><input type="range" id="sldLight" min="5" max="100" value="80"><span id="lvTxt">80%</span></div>
+ </div>
+</details>
+<details id="mon" class="glass" open><summary>PLC 모니터 (I/O · 래더)</summary><div id="monBody"></div></details>
+<div id="driveReadout" class="glass driveReadout">
+ <h4>구동계 · EOCR 보호 모니터</h4>
+ <div class="driveGrid"><div class="driveCell"><small>모터 전류</small><b id="ampRead">0.0 A</b></div><div class="driveCell"><small>진동 RMS</small><b id="vibRead">0.00 mm</b></div><div class="driveCell"><small>축 속도</small><b id="rpmRead">0 rpm</b></div></div>
+ <div class="rangeLine"><label for="loadRange">부하</label><input id="loadRange" type="range" min="0" max="100" value="30"><span id="loadRead">30%</span></div>
+ <div class="rangeLine"><label for="eocrSet">EOCR 설정</label><input id="eocrSet" class="setInput" type="number" min="1" max="12" step="0.1" value="5.5"><span>A</span></div>
+ <div id="driveState" class="driveState">EOCR 정상 · 5.5 A 설정</div>
+ <div id="proxRead" class="driveState">근접센서 대기 · 금속 검출 준비</div>
+</div>
+<details id="scada" class="glass scada" open>
+ <summary>SCADA 실시간 모니터 · 전류 이력</summary>
+ <div class="scadaBody"><canvas id="currentChart" class="scadaCanvas" width="660" height="264"></canvas><div class="scadaLegend"><span>0 A</span><span id="chartPeak">피크 0.0 A</span><span>12 A</span></div><div id="scadaEvents" class="scadaEvents"><div class="good">시스템 대기 · 이력 기록 준비</div></div></div>
+</details>
+<div id="info"></div>
+
+<div id="hint">드래그: 시점 회전 · 휠/핀치: 확대 · WASD: 이동<br>제어반 버튼·부품을 직접 눌러 보세요</div>
+<div id="bar" class="glass"><div id="msg"></div><div id="path"></div></div>
+
+<div id="loadErr" style="display:none;position:fixed;inset:0;z-index:100;background:#0b0f16;color:#e9f0f8;padding:calc(80px + env(safe-area-inset-top)) 22px 22px;line-height:1.7;font-size:15px">
+ <h2 style="margin:0 0 10px">3D 라이브러리(three.js)를 불러오지 못했습니다</h2>
+ <p>인터넷/학교망에서 CDN이 차단된 경우입니다. 아래 방법으로 해결하세요.</p>
+ <ol>
+  <li><a style="color:#7cc0ff" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" target="_blank" rel="noopener">three.min.js (r128)</a> 파일을 다른 네트워크(또는 휴대폰 데이터)에서 내려받습니다.</li>
+  <li>파일 이름을 <b>three.min.js</b> 그대로 두고, <b>conveyor.html과 같은 폴더</b>에 넣습니다. (GitHub Pages에는 함께 업로드)</li>
+  <li>페이지를 새로고침하면 CDN 없이 바로 실행됩니다.</li>
+ </ol>
+ <p><button onclick="location.reload()" style="padding:10px 18px;border-radius:9px;border:0;background:#1f7ae0;color:#fff;font-weight:700;font-size:15px">다시 시도</button></p>
+</div>
+<script>
+/* three.js 로더: 같은 폴더의 three.min.js → 여러 CDN 순서로 시도 */
+(function(){
+ var SRC=['three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js','https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js','https://cdn.staticfile.org/three.js/r128/three.min.js'];
+ var i=0;
+ function next(){
+  if(window.THREE&&THREE.WebGLRenderer){window.__start();return}
+  if(i>=SRC.length){document.getElementById('loadErr').style.display='block';return}
+  var s=document.createElement('script');s.src=SRC[i++];s.async=true;
+  var t=setTimeout(function(){s.onerror=s.onload=null;next()},7000);
+  s.onload=function(){clearTimeout(t);next()};
+  s.onerror=function(){clearTimeout(t);next()};
+  document.head.appendChild(s);
+ }
+ window.addEventListener('DOMContentLoaded',next);
+})();
+</script>
+<script>
+window.__start=function(){
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var V3=THREE.Vector3;
+/* ==================== 렌더러 / 장면 ==================== */
+var canvas=$('#c');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0xd7dde3);
+var camera=new THREE.PerspectiveCamera(50,1,0.05,80);
+var FONT='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+
+/* 환경맵(금속 반사용) */
+(function(){
+ var es=new THREE.Scene();
+ var c=document.createElement('canvas');c.width=16;c.height=256;
+ var g=c.getContext('2d');var gr=g.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#cdd5de');gr.addColorStop(1,'#4d545e');
+ g.fillStyle=gr;g.fillRect(0,0,16,256);
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ es.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})));
+ var lm=new THREE.MeshBasicMaterial({color:0xffffff});lm.color.setScalar(9);
+ for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){var p=new THREE.Mesh(new THREE.PlaneGeometry(6,1.2),lm);p.rotation.x=Math.PI/2;p.position.set(i*12,16,j*10);es.add(p);}
+ var pm=new THREE.PMREMGenerator(renderer);
+ scene.environment=pm.fromScene(es,0.03).texture;pm.dispose();
+})();
+
+var envMats=[];
+function mat(o){o.envMapIntensity=1;var m=new THREE.MeshStandardMaterial(o);envMats.push(m);return m}
+function phys(o){o.envMapIntensity=1;var m=new THREE.MeshPhysicalMaterial(o);envMats.push(m);return m}
+var M={
+ steel:mat({color:0xaeb6bf,metalness:.95,roughness:.28}),
+ dsteel:mat({color:0x5d6670,metalness:.9,roughness:.38}),
+ chrome:mat({color:0xf0f3f6,metalness:1,roughness:.12}),
+ brass:mat({color:0xd1a84b,metalness:.9,roughness:.3}),
+ white:mat({color:0xeceff2,roughness:.5}),
+ gray:mat({color:0xb7bdc4,roughness:.55}),
+ dark:mat({color:0x20242a,roughness:.5}),
+ green:phys({color:0x16b457,roughness:.22,clearcoat:.9,clearcoatRoughness:.1}),
+ red:phys({color:0xe5352f,roughness:.22,clearcoat:.9,clearcoatRoughness:.1}),
+ blue:phys({color:0x1f64e0,roughness:.25,clearcoat:.8,clearcoatRoughness:.12}),
+ board:mat({color:0xf4f6f8,roughness:.75}),
+	 wall:mat({color:0xe2e7ed,roughness:.92,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}),
+ trim:mat({color:0x2b3441,roughness:.6}),
+ ceil:mat({color:0xf3f5f7,roughness:.95})
+};
+
+/* 유틸 */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function label(text,w,h,o){
+ o=o||{};var s=o.scale||420;
+ var cw=Math.max(32,Math.min(1024,Math.round(w*s))),ch=Math.max(16,Math.min(1024,Math.round(h*s)));
+ var c=document.createElement('canvas');c.width=cw;c.height=ch;var g=c.getContext('2d');
+ if(o.bg){g.fillStyle=o.bg;rr(g,0,0,cw,ch,o.r!==undefined?o.r:ch*.2);g.fill();}
+ var lines=String(text).split('\n');var fs=Math.round(ch/lines.length*(o.fs||.64));
+ g.fillStyle=o.color||'#1d2733';g.font=(o.weight||'700')+' '+fs+'px '+FONT;g.textAlign='center';g.textBaseline='middle';
+ lines.forEach(function(ln,i){g.fillText(ln,cw/2,ch*(i+.5)/lines.length,cw*.96)});
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false,depthWrite:false}));
+}
+function box(w,h,d,m,x,y,z,p){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o}
+function cyl(r,h,m,x,y,z,p,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||24),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);(p||scene).add(o);return o}
+function lbl(text,x,y,z,w,h,o,p){var m=label(text,w,h,o);m.position.set(x,y,z);(p||scene).add(m);return m}
+
+/* ===== 실습실(방) : 넓힌 공간 ===== */
+var RX=13,ZB=-5.2,ZF=6.8,CZ=(ZB+ZF)/2,DZ=ZF-ZB,RH=4.5;
+var wallM=M.wall;
+/* 공간 경계 없이 컨베이어를 받치는 바닥만 표시 */
+var floorMat=phys({color:0xbfc6cd,roughness:.78,metalness:.04});
+var floor=new THREE.Mesh(new THREE.PlaneGeometry(RX*2,DZ),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,CZ);scene.add(floor);
+lbl('벨트 컨베이어 자동분류 시스템  ·  교육용 디지털 트윈',0,3.35,ZB+.02,7.4,.62,{bg:'#123b63',color:'#fff',fs:.5,r:18});
+lbl('투입부',-5.4,2.55,ZB+.02,1.3,.4,{bg:'#2f6fd0',color:'#fff',fs:.55,r:10});
+lbl('감지부',-2.7,2.55,ZB+.02,1.3,.4,{bg:'#2f6fd0',color:'#fff',fs:.55,r:10});
+lbl('분류부',1.5,2.55,ZB+.02,1.3,.4,{bg:'#2f6fd0',color:'#fff',fs:.55,r:10});
+lbl('배출부',6.6,2.55,ZB+.02,1.3,.4,{bg:'#2f6fd0',color:'#fff',fs:.55,r:10});
+
+/* ===== 형광등 ===== */
+var tubeMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:true});
+var points=[];
+var hemi=new THREE.HemisphereLight(0xf8fbff,0xa3adb7,.65);scene.add(hemi);
+/* 천장 형광등 모델은 제거하고, 밝기 확보용 광원만 남김 */
+[-8,0,8].forEach(function(x){[-2.5,3].forEach(function(z){
+ var p=new THREE.PointLight(0xf4f8ff,1,20,1.3);p.position.set(x,3.9,z);scene.add(p);points.push(p);
+});});
+var panelFill=new THREE.PointLight(0xffffff,0,12,1.2);panelFill.position.set(0,3.4,0);scene.add(panelFill);
+var L={on:true,level:.8,cur:0,flick:0,flickT:0,flickV:1};
+function applyLight(v){
+ tubeMat.color.setScalar(.06+v*2.7);
+ points.forEach(function(p){p.intensity=v*.95});
+ panelFill.intensity=v*.55;hemi.intensity=.04+v*.5;
+ var ei=.1+.9*v;envMats.forEach(function(m){m.envMapIntensity=ei});
+ renderer.toneMappingExposure=.85+v*.25;
+}
+
+/* ===== 공통: 부품 등록 / 분해 / 보조 함수 ===== */
+M.rub=mat({color:0x1b1e22,roughness:.9});
+M.orange=mat({color:0xe89a3c,roughness:.6});
+var partMeshes=[],pbMeshes=[],expl=[];
+function G(x,y,z){var g=new THREE.Group();g.position.set(x||0,y||0,z||0);scene.add(g);return g}
+function reg(g,name,desc,exp){g.userData.part={name:name,desc:desc};g.userData.base=g.position.clone();g.userData.exp=exp||null;
+ g.traverse(function(o){if(o.isMesh){o.userData.owner=g;partMeshes.push(o)}});if(exp)expl.push(g);return g}
+function cylX(r,h,m,x,y,z,p,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||16),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);(p||scene).add(o);return o}
+function cyY(r,h,m,x,y,z,p,seg){var o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||16),m);o.position.set(x,y,z);(p||scene).add(o);return o}
+function ledM(x,y,z,col,p){var m=new THREE.MeshStandardMaterial({color:0x222222,emissive:col,emissiveIntensity:0});var o=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),m);o.position.set(x,y,z);(p||scene).add(o);return m}
+function lerp(a,b,k){return a+(b-a)*k}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+var sc0=scene.children.length; /* 이 이후 생성되는 설비를 rig 그룹으로 묶어 확대 */
+/* ===== 볼트 헬퍼 ===== */
+var HEXG=new THREE.CylinderGeometry(.011,.011,.012,6),WSHG=new THREE.CylinderGeometry(.017,.017,.003,14),boltMat=mat({color:0x9aa2ab,metalness:.9,roughness:.3});
+function bolt(p,x,y,z,dir,sc,wash){
+ var g=new THREE.Group();g.position.set(x,y,z);
+ var h=new THREE.Mesh(HEXG,boltMat);h.position.y=.006+(wash?.003:0);g.add(h);
+ if(wash){var w=new THREE.Mesh(WSHG,M.chrome);w.position.y=.0015;g.add(w)}
+ if(typeof dir==='number')g.rotation.z=dir;
+ else if(dir==='z')g.rotation.x=Math.PI/2;else if(dir==='-z')g.rotation.x=-Math.PI/2;
+ else if(dir==='x')g.rotation.z=-Math.PI/2;else if(dir==='-x')g.rotation.z=Math.PI/2;else if(dir==='-y')g.rotation.x=Math.PI;
+ g.scale.setScalar(sc||1);(p||scene).add(g);return g}
+/* ===== 컨베이어 치수 ===== */
+var BX0=-4,BX1=4,BY=.95,PS1X=-2.4,PRX=-1.2,PS2X=1.1,PUX=1.0,VB=.7,beltSpeed=1,sensorRange=.1,sensorSensitivity=1,cylStrokeTime=.42,HEAD0=-.46,STROKE=.8;
+
+/* --- 프레임 / 다리 / 가이드레일 --- */
+var frame=G();
+[-1,1].forEach(function(s){box(8.6,.14,.06,M.steel,0,.84,s*.34,frame);box(8.6,.025,.075,M.dsteel,0,.77,s*.34,frame);box(8.6,.025,.075,M.dsteel,0,.91,s*.34,frame)});
+[-3.8,-1.3,1.3,3.8].forEach(function(x){box(.05,.05,.68,M.steel,x,.5,0,frame)});
+box(.05,.05,.68,M.steel,-4.28,.84,0,frame);box(.05,.05,.68,M.steel,4.28,.84,0,frame);
+reg(frame,'Conveyor Frame (컨베이어 프레임)','알루미늄 프로파일·철제 프레임. 풀리·롤러·벨트를 지지하는 구조체입니다.');
+var legs=G();
+[-3.8,-1.3,1.3,3.8].forEach(function(x){[-1,1].forEach(function(s){
+ box(.07,.7,.07,M.steel,x,.41,s*.34,legs);cyY(.055,.02,M.dark,x,.01,s*.34,legs);cyY(.012,.09,M.chrome,x,.065,s*.34,legs);box(.09,.012,.09,M.dsteel,x,.06,s*.34,legs);
+})});
+reg(legs,'Support Legs (지지 다리)','높이 조절 볼트(레벨링 풋)로 바닥 수평을 맞추는 지지 다리입니다.',new V3(0,-.35,0));
+var guide=G();
+box(7.8,.06,.03,M.chrome,0,.98,-.335,guide);box(4.3,.06,.03,M.chrome,-1.75,.98,.335,guide);box(2.3,.06,.03,M.chrome,2.75,.98,.335,guide);
+[-3.8,-1.6,.3,1.7,3.8].forEach(function(x){box(.03,.1,.03,M.steel,x,.93,-.335,guide)});[-3.8,-1.6,.3,1.7,3.8].forEach(function(x){if(x<.4||x>1.6)box(.03,.1,.03,M.steel,x,.93,.335,guide)});
+reg(guide,'Guide Rail (가이드 레일)','제품이 벨트 옆으로 이탈하지 않게 잡아 줍니다. 분류부 앞쪽만 열려 제품이 밀려 나갑니다.',new V3(0,.45,0));
+
+/* --- 작업대와 금속부품 샘플 --- */
+var bench=G(-6.9,0,2.35),benchTopMat=mat({color:0x58636d,metalness:.8,roughness:.32}),benchWood=mat({color:0x26313c,roughness:.58});
+box(2.6,.14,1.25,benchTopMat,0,1.02,0,bench);
+[-1,1].forEach(function(s){[-1,1].forEach(function(t){box(.11,.92,.11,benchWood,s*1.08,.53,t*.46,bench);cyY(.08,.025,M.dsteel,s*1.08,.06,t*.46,bench)})});
+box(2.35,.08,.08,M.dsteel,0,.47,-.49,bench);box(2.35,.08,.08,M.dsteel,0,.47,.49,bench);
+box(.48,.16,.34,M.blue,-.72,1.17,-.12,bench);box(.36,.05,.34,M.chrome,-.72,1.27,-.12,bench);cylX(.035,.42,M.chrome,-.38,1.17,-.12,bench,12);
+var metalTray=G(.38,1.13,.05);bench.add(metalTray);
+box(.78,.05,.52,M.dsteel,0,0,0,metalTray);box(.78,.03,.05,M.chrome,0,.04,-.25,metalTray);box(.78,.03,.05,M.chrome,0,.04,.25,metalTray);
+var metalSampleMat=mat({color:0x9da8b3,metalness:.96,roughness:.2}),sampleParts=G(-6.9,1.13,2.35);
+cyY(.12,.18,metalSampleMat,-.25,0,.08,sampleParts,20);cyY(.045,.2,M.brass,.05,0,.08,sampleParts,16);
+var gearSample=G(.22,0,.08);sampleParts.add(gearSample);cyY(.16,.045,metalSampleMat,0,0,0,gearSample,24);for(var gi=0;gi<8;gi++){var ga=gi*Math.PI/4;box(.045,.045,.07,metalSampleMat,Math.cos(ga)*.17,0,Math.sin(ga)*.17,gearSample)}
+cyY(.055,.06,M.dark,0,.03,0,gearSample,16);
+lbl('작업대 · METAL PARTS',0,1.45,0,1.65,.16,{color:'#fff',bg:'#123b63',fs:.55,r:6},bench);
+reg(bench,'Workshop Bench (작업대)','컨베이어 주변 작업대입니다. 금속 샘플 부품과 바이스를 배치해 현장 작업 공간을 표현했습니다.',new V3(0,.35,0));
+
+/* --- 독립형 PLC 랙 3D 모델 --- */
+var rack3d=G(-8.05,0,-1.78),rackFrameM=mat({color:0x4d5965,metalness:.8,roughness:.3}),rackBackM=mat({color:0x18232d,metalness:.45,roughness:.45}),rackBlue=mat({color:0x1f6fb2,metalness:.45,roughness:.3}),rackGreen=mat({color:0x237a57,metalness:.35,roughness:.36});
+box(1.5,2.55,.10,rackBackM,0,1.28,0,rack3d);[-.7,.7].forEach(function(x){box(.08,2.7,.16,rackFrameM,x,1.35,0,rack3d);box(1.55,.08,.18,rackFrameM,0,.06,0,rack3d);box(1.55,.08,.18,rackFrameM,0,2.64,0,rack3d)});
+box(1.66,.06,.55,M.dsteel,0,.16,0,rack3d);box(1.66,.06,.55,M.dsteel,0,2.48,0,rack3d);
+function rackModule(y,w,title,col){box(w,.28,.16,col,0,y,.11,rack3d);box(w,.025,.17,M.white,0,y+.13,.115,rack3d);lbl(title,0,y+.01,.205,Math.min(1.1,w-.08),.055,{color:'#092033',fs:.62,weight:'800'},rack3d);for(var li=0;li<Math.floor(w/.13);li++){var lm=li%4===0?M.red:(li%3===0?M.green:M.cyan);ledM(-w/2+.09+li*.13,y-.07,.205,lm===M.red?0xff4b3d:0x35ff7a,rack3d)}}
+rackModule(2.16,1.12,'24V PSU',M.dark);rackModule(1.78,.34,'CPU',rackBlue);rackModule(1.78,.38,'DI',rackGreen);rackModule(1.78,.38,'DO',rackBlue);rackModule(1.38,1.12,'TB / DIN',M.gray);rackModule(.94,1.12,'RELAY',M.brass);rackModule(.50,1.12,'FUSE',M.dark);
+var rackRail=box(1.22,.035,.035,M.chrome,0,1.58,.22,rack3d);rackRail.rotation.z=0;
+for(var rc=0;rc<9;rc++){box(.06,.11,.05,rc%2?M.gray:M.brass,-.52+rc*.13,1.58,.25,rack3d)}
+lbl('PLC RACK · I/O',0,2.82,.05,1.1,.08,{color:'#d9f0ff',bg:'#123b63',fs:.68,r:4},rack3d);
+reg(rack3d,'PLC Rack (독립형 PLC 랙)','DIN 레일에 24V 전원공급기, CPU, 디지털 입력·출력 모듈, 릴레이와 단자대를 배치한 교육용 PLC 랙입니다.',new V3(0,1.2,.2));
+
+/* --- 물류 흐름 시각화: 팔레트·적재 박스 --- */
+var logistics=G(-9.15,0,3.25),palletM=mat({color:0x9a6337,roughness:.72}),cartonM=mat({color:0xc8894d,roughness:.72}),cartonDark=mat({color:0x704326,roughness:.7}),strapM=mat({color:0x2474a8,roughness:.45});
+box(1.85,.12,1.18,palletM,0,.12,0,logistics);box(1.72,.07,.10,palletM,0,.23,-.42,logistics);box(1.72,.07,.10,palletM,0,.23,0,logistics);box(1.72,.07,.10,palletM,0,.23,.42,logistics);
+[-.7,0,.7].forEach(function(x){box(.14,.34,1.02,palletM,x,.02,0,logistics)});
+function cargoBox(x,y,z,w,h,d,col,mark){var g=G(x,y,z);logistics.add(g);box(w,h,d,col,0,0,0,g);box(w+.01,.025,.035,strapM,0,h*.28,d/2+.018,g);box(.035,h+.01,d+.01,cartonDark,-w/2-.018,0,0,g);lbl(mark,0,.03,d/2+.025,w*.78,.07,{color:'#fff',bg:'#174d68',fs:.62,r:3},g);return g}
+cargoBox(-.48,.53,-.18,.68,.58,.62,cartonM,'A-01');cargoBox(.34,.53,.18,.68,.58,.62,cartonM,'B-02');cargoBox(-.02,1.15,0,.72,.55,.66,cartonM,'C-03');
+box(1.98,.035,.035,M.yellow,0,.30,.59,logistics);lbl('PALLET / INBOUND',0,1.78,.02,1.38,.08,{color:'#fff',bg:'#174d68',fs:.68,r:4},logistics);
+reg(logistics,'물류 팔레트·적재 박스','입고 팔레트에 박스를 적재한 물류 흐름 모델입니다. 컨베이어 투입 전 대기·검사·출하 공정을 시각적으로 구분합니다.',new V3(0,.7,.2));
+
+/* --- 벨트(상·하부 순환) --- */
+function beltTex(){var c=document.createElement('canvas');c.width=128;c.height=64;var g=c.getContext('2d');
+ g.fillStyle='#14171b';g.fillRect(0,0,128,64);g.fillStyle='#262b31';for(var i=0;i<4;i++)g.fillRect(i*32+3,0,10,64);g.fillStyle='#0b0d10';g.fillRect(0,0,128,3);g.fillRect(0,61,128,3);
+ var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(20,1);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+var tTop=beltTex(),tBot=beltTex();
+var belt=G();
+var bt=new THREE.Mesh(new THREE.PlaneGeometry(8,.6),new THREE.MeshStandardMaterial({map:tTop,roughness:.85}));bt.rotation.x=-Math.PI/2;bt.position.set(0,BY+.001,0);belt.add(bt);
+var bb=new THREE.Mesh(new THREE.PlaneGeometry(8,.6),new THREE.MeshStandardMaterial({map:tBot,roughness:.85}));bb.rotation.x=Math.PI/2;bb.position.set(0,.749,0);belt.add(bb);
+reg(belt,'Conveyor Belt (컨베이어 벨트)','검정 고무 벨트. 구동 풀리와 종동 풀리 사이를 상부(운반)·하부(복귀)로 순환하며 제품을 이송합니다. 이음부(메탈 클립 레이싱)도 함께 이동합니다.',new V3(0,.55,0));
+var seam=new THREE.Group();belt.add(seam);
+box(.016,.004,.6,M.chrome,0,0,0,seam);cyl(.004,.58,M.dsteel,0,.006,0,seam,8);
+for(var si=0;si<15;si++)box(.028,.006,.017,M.steel,0,.003,-.28+si*.04,seam);
+var seamS=2.0,SEAMLEN=16+Math.PI*.2;
+function placeSeam(){var q=((seamS%SEAMLEN)+SEAMLEN)%SEAMLEN,x,y,rz=0,th;
+ if(q<8){x=-4+q;y=BY+.004}
+ else if(q<8+Math.PI*.1){th=Math.PI/2-(q-8)/.1;x=4+.1*Math.cos(th);y=.85+.1*Math.sin(th);rz=th-Math.PI/2}
+ else if(q<16+Math.PI*.1){x=4-(q-8-Math.PI*.1);y=.745;rz=Math.PI}
+	 else{th=-Math.PI/2-(q-16-Math.PI*.1)/.1;x=-4+.1*Math.cos(th);y=.85+.1*Math.sin(th);rz=th-Math.PI/2}
+	 seam.position.set(x,y,0);seam.rotation.z=rz}
+placeSeam();
+/* 벨트 구동 표시 마커: 벨트가 운전될 때 상부에서 이동 */
+var motionMarkers=[];
+[-3.2,-.8,1.6,3.8].forEach(function(x){var mk=box(.035,.012,.48,M.chrome,x,BY+.012,0,belt);motionMarkers.push(mk)});
+
+/* --- 풀리 / 베어링 --- */
+function pulley(x,name,desc,exp,drive){
+ var g=G(x,.85,0),sp=new THREE.Group();g.add(sp);
+ cyl(.1,.62,M.rub,0,0,0,sp,32);cyl(.105,.02,M.steel,0,0,.31,sp,32);cyl(.105,.02,M.steel,0,0,-.31,sp,32);
+ box(.2,.025,.03,M.dsteel,0,0,.325,sp);box(.025,.2,.03,M.dsteel,0,0,.325,sp);box(.2,.025,.03,M.dsteel,0,0,-.325,sp);
+ cyl(.02,.95,M.chrome,0,0,0,sp,12);
+ if(drive){cyl(.02,.3,M.chrome,0,0,-.62,sp,12)}
+ reg(g,name,desc,exp);return {g:g,sp:sp}}
+var pD=pulley(4,'Drive Pulley (구동 풀리)','기어모터의 회전력을 벨트에 전달하는 풀리입니다. 표면 마찰로 벨트를 끕니다.',new V3(.9,.3,0),true);
+var pT=pulley(-4,'Tail Pulley (종동 풀리)','벨트를 따라 회전하는 종동 풀리입니다. 장력 조절 장치로 위치를 조정합니다.',new V3(-.9,.3,0),false);
+function bearings(x,nm,exp){var g=G(x,.85,0);[-1,1].forEach(function(s){box(.1,.1,.06,M.dsteel,0,0,s*.4,g);cyl(.04,.07,M.chrome,0,0,s*.4,g,16);box(.12,.02,.09,M.steel,0,-.06,s*.4,g);
+ [-.045,.045].forEach(function(dx){bolt(g,dx,-.05,s*.4,'y',1,true)});cyY(.007,.02,M.chrome,0,.06,s*.4,g,8);
+ bolt(g,0,0,s*.47,s>0?'z':'-z',1.8,true);cyl(.012,.012,M.chrome,0,0,s*.505,g,12)});
+ reg(g,nm,'풀리 축을 지지하고 마찰 없이 회전하게 하는 베어링(필로 블록)입니다.',exp);return g}
+bearings(4,'Bearing (구동 풀리 베어링)',new V3(.9,-.25,0));bearings(-4,'Bearing (종동 풀리 베어링)',new V3(-.9,-.25,0));
+var rollers=G(),rollerList=[];
+[-2.5,-.8,.9,2.6].forEach(function(x){var r=cyl(.04,.6,M.steel,x,.70,0,rollers,16);rollerList.push(r);[-1,1].forEach(function(s){box(.03,.08,.03,M.dsteel,x,.74,s*.33,rollers)})});
+reg(rollers,'Support Roller (하부 지지 롤러)','하부 복귀 벨트가 처지지 않도록 받쳐 주는 롤러입니다.',new V3(0,-.5,0));
+var tens=G();
+[-1,1].forEach(function(s){box(.34,.08,.02,M.dsteel,-4.2,.85,s*.385,tens);cylX(.015,.32,M.chrome,-4.33,.85,s*.385,tens,10);box(.03,.05,.05,M.brass,-4.47,.85,s*.385,tens);box(.03,.05,.05,M.brass,-4.22,.85,s*.385,tens)});
+reg(tens,'Tension Adjuster (장력 조절 장치)','볼트로 종동 풀리 위치를 이동시켜 벨트 장력을 조절합니다.',new V3(-.9,.0,.5));
+
+	/* --- 세분화 자체 모델: 기어모터 (구동 풀리와 동력 연결) --- */
+	var motorG=G(),motorSteel=mat({color:0x59636d,metalness:.9,roughness:.28}),motorBlue=phys({color:0x1759c9,roughness:.23,clearcoat:.7,clearcoatRoughness:.12}),motorBlack=mat({color:0x1b2026,metalness:.55,roughness:.4});
+	/* 모터 본체: 확대된 하우징 + 전·후면 캡 */
+	box(.38,.86,.78,motorSteel,4,.77,-1.04,motorG);
+	box(.42,.1,.74,motorBlack,4,1.18,-1.04,motorG);box(.42,.1,.74,motorBlack,4,.36,-1.04,motorG);
+	cyl(.33,.08,motorBlue,4,.77,-.62,motorG,32);cyl(.31,.08,motorBlack,4,.77,-1.46,motorG,32);
+	/* 냉각 리브: 본체 외곽에 일정 간격으로 분할 */
+	for(var fi=0;fi<8;fi++){var fz=-.73-fi*.085;box(.46,.045,.035,motorBlack,4,.77,fz,motorG);box(.045,.82,.035,motorBlack,4-.205,.77,fz,motorG);box(.045,.82,.035,motorBlack,4+.205,.77,fz,motorG)}
+	/* 상부 단자함과 케이블 글랜드 */
+	box(.29,.18,.28,motorBlack,4,1.29,-1.02,motorG);box(.23,.035,.22,motorSteel,4,1.40,-1.02,motorG);
+	[-.07,.07].forEach(function(dx){cyl(.025,.05,M.brass,4+dx,1.43,-1.02,motorG,12)});
+	/* 후면 팬 커버: 원형 링과 십자 보호 가드 */
+	cyl(.28,.10,motorBlack,4,.77,-1.53,motorG,32);cyl(.23,.015,motorSteel,4,.77,-1.59,motorG,24);
+	var mFan=new THREE.Group();mFan.position.set(4,.77,-1.61);motorG.add(mFan);
+	for(var fanA=0;fanA<8;fanA++){var fa=fanA*Math.PI/4;var fanBar=box(.035,.42,.018,M.chrome,Math.cos(fa)*.10,Math.sin(fa)*.10,0,mFan);fanBar.rotation.z=fa}
+	cyl(.06,.06,M.brass,0,0,.02,mFan,16);
+	/* 감속기: 단계가 보이는 2단 하우징과 출력 플랜지 */
+	box(.5,.66,.36,motorBlue,4,.79,-.53,motorG);box(.56,.42,.18,motorBlue,4,.79,-.30,motorG);
+	cyl(.25,.10,motorSteel,4,.79,-.19,motorG,32);cyl(.16,.06,M.chrome,4,.79,-.10,motorG,24);
+	/* 출력축은 컨베이어 구동 풀리 중심까지 연결 */
+	var shaftG=new THREE.Group();shaftG.position.set(4,.85,-.01);motorG.add(shaftG);
+	cyl(.055,.62,M.chrome,0,0,0,shaftG,20);cyl(.095,.06,M.brass,0,0,.29,shaftG,20);
+	box(.12,.025,.26,M.brass,0,0,.14,shaftG);
+	/* 플랜지 체결부와 모터 베이스 */
+	[-1,1].forEach(function(dx){[-1,1].forEach(function(dy){cyl(.035,.025,M.chrome,4+dx*.18,.79+dy*.18,-.135,motorG,6)})});
+	box(.72,.09,.94,motorBlack,4,.27,-1.04,motorG);box(.18,.06,.28,motorSteel,3.73,.21,-1.04,motorG);box(.18,.06,.28,motorSteel,4.27,.21,-1.04,motorG);
+	[-.09,.09].forEach(function(dx){cyl(.035,.035,M.chrome,4+dx,.18,-1.04,motorG,6)});
+	/* 모터 베이스 고정 브래킷과 삼각 거셋 */
+	[-1,1].forEach(function(s){
+	 	var bx=4+s*.27;
+	 	box(.12,.52,.88,motorBlack,bx,.48,-1.04,motorG);
+	 	box(.32,.055,.9,motorSteel,bx,.20,-1.04,motorG);
+	 	var gus=box(.08,.30,.08,motorSteel,bx,.38,-.72,motorG);gus.rotation.x=s*.48;
+	 	var gus2=box(.08,.30,.08,motorSteel,bx,.38,-1.36,motorG);gus2.rotation.x=-s*.48;
+	});
+	/* 감속기 측면 점검 커버: 커버판·이음선·손잡이 */
+	box(.045,.54,.32,motorSteel,4.30,.79,-.43,motorG);
+	box(.052,.025,.34,motorBlack,4.33,.79,-.43,motorG);
+	box(.052,.40,.018,motorBlack,4.33,.79,-.59,motorG);
+	[.63,.95].forEach(function(yy){cylX(.035,.07,M.chrome,4.35,yy,-.43,motorG,6)});
+	cylX(.045,.08,M.brass,4.37,.79,-.43,motorG,12);
+	/* 출력축 커플링 보호커버: 상·하 가드와 전후 지지판 */
+	box(.40,.07,.52,motorBlack,4,.98,-.20,motorG);box(.40,.07,.52,motorBlack,4,.66,-.20,motorG);
+	box(.07,.36,.52,motorBlack,3.82,.82,-.20,motorG);box(.07,.36,.52,motorBlack,4.18,.82,-.20,motorG);
+	[-.12,.12].forEach(function(zz){box(.42,.025,.035,M.chrome,4,.82,zz-.20,motorG)});
+	/* 커버 경고 라벨 */
+	lbl('COUPLING GUARD',4,.99,-.20,.48,.08,{color:'#ffe29a',bg:'#6b2e20',fs:.53,r:4},motorG);
+	lbl('GEAR MOTOR · 0.4 kW',4,1.53,-.86,.82,.12,{color:'#fff',bg:'#123b63',fs:.63,r:6},motorG);
+	/* 모터 증대에 따른 간섭 보정: 감속기와 보호커버를 풀리 외측으로 후퇴 */
+	motorG.position.z=-.24;
+	reg(motorG,'Gear Motor (기어드 모터)','확대 세분화 모델입니다. 모터 하우징·냉각 리브·팬 커버·상부 단자함·2단 감속기·점검 커버·베이스 브래킷·거셋·커플링 보호커버를 분리해 표현했습니다. 출력축은 구동 풀리와 직결됩니다. (Y0)',new V3(.9,0,-.9));
+
+/* --- 센서 --- */
+var beams={},photoGs=[];
+function photo(key,x,name){
+ var g=G(x,0,0);
+ [-1,1].forEach(function(s){box(.04,.34,.04,M.dsteel,0,.97,s*.42,g);box(.07,.05,.05,s>0?M.blue:M.dark,0,1.06,s*.4,g)});
+ box(.08,.015,.1,M.steel,0,.79,.42,g);box(.08,.015,.1,M.steel,0,.79,-.42,g);
+ var bm=new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.5});
+ var b=cyl(.005,.76,bm,0,1.06,0,g,8);beams[key]=bm;
+ lbl(name,0,1.32,.42,.5,.12,{color:'#fff',bg:'#123b63',fs:.65,r:6},g);
+ reg(g,name,key==='p1'?'제품이 투입되어 빔을 가리면 X3 ON. 투입 감지 후 표시등이 점등됩니다.':'제품이 분류 위치에 도달해 빔을 가리면 X4 ON. 금속 제품이면 실린더가 전진합니다.',new V3(0,.45,0));
+ photoGs.push(g);return g}
+photo('p1',PS1X,'Photoelectric Sensor 1 (X3)');photo('p2',PS2X,'Photoelectric Sensor 2 (X4)');
+var coneMat=new THREE.MeshBasicMaterial({color:0xffaa22,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}),proxCone;
+var proxPulseMat=new THREE.MeshBasicMaterial({color:0xffaa22,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
+var prox=G(PRX,0,0);
+box(.04,.34,.04,M.dsteel,0,.92,-.42,prox);cyl(.02,.1,M.brass,0,1.03,-.42,prox,16);cyl(.025,.012,M.chrome,0,1.03,-.365,prox,16);
+(function(){var cg=new THREE.ConeGeometry(.1,.3,20,1,true);cg.translate(0,-.15,0);proxCone=new THREE.Mesh(cg,coneMat);proxCone.rotation.x=-Math.PI/2;proxCone.position.set(0,1.03,-.36);prox.add(proxCone)})();
+var proxPulse=new THREE.Mesh(new THREE.RingGeometry(.07,.095,24),proxPulseMat);proxPulse.rotation.x=-Math.PI/2;proxPulse.position.set(0,1.03,-.53);prox.add(proxPulse);
+lbl('Inductive Proximity Sensor (X5)',0,1.32,-.42,.7,.12,{color:'#fff',bg:'#123b63',fs:.65,r:6},prox);
+reg(prox,'Inductive Proximity Sensor (유도형 근접센서)','금속 물체가 감지면에 접근하면 X5 ON. 금속(불량) 제품을 판별합니다. 주황 원뿔이 감지 영역입니다.',new V3(0,.45,-.2));
+
+/* --- 공압: 실린더 / 솔레노이드 밸브 / FRL / 배관 --- */
+var cylG=G();
+box(.05,.95,.05,M.dsteel,PUX,.475,-.72,cylG);box(.16,.02,.44,M.steel,PUX,.985-.06,-.72,cylG);
+cyl(.045,.4,M.blue,PUX,1.03,-.72,cylG,24);cyl(.05,.03,M.chrome,PUX,1.03,-.9,cylG,24);cyl(.05,.03,M.chrome,PUX,1.03,-.54,cylG,24);
+cyY(.012,.03,M.brass,PUX,1.085,-.86,cylG,10);cyY(.012,.03,M.brass,PUX,1.085,-.58,cylG,10);
+var rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1,14),M.chrome);rod.rotation.x=Math.PI/2;cylG.add(rod);
+var head=new THREE.Group();cylG.add(head);box(.2,.12,.03,M.steel,PUX,1.03,0,head);
+var magSw=box(.04,.03,.1,M.dark,PUX+.05,1.075,-.64,cylG);
+reg(cylG,'Pneumatic Cylinder (공압 실린더)','솔레노이드 밸브의 공기 흐름에 따라 피스톤 로드가 전진/후진하며 제품을 옆으로 밀어냅니다. 후진단 마그네틱 스위치가 X6을 만듭니다.',new V3(0,.0,-.5));
+/* 금속부품 분류 순간의 극적 동작 효과 */
+var pushFxG=G(PUX,0,0),pushFxMat=new THREE.MeshBasicMaterial({color:0xffc13b,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}),pushFxSparks=[],pushAirPuffs=[];
+var pushRing=new THREE.Mesh(new THREE.RingGeometry(.08,.13,28),pushFxMat);pushRing.rotation.x=0;pushRing.position.set(0,1.03,.34);pushFxG.add(pushRing);
+for(var spi=0;spi<10;spi++){var spa=spi*Math.PI*2/10,sp=box(.025,.16,.018,pushFxMat,Math.cos(spa)*.12,1.03+Math.sin(spa)*.12,.35,pushFxG);sp.rotation.z=spa;pushFxSparks.push(sp)}
+var pushContactMat=new THREE.MeshBasicMaterial({color:0x7ee7ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}),pushContactRing=new THREE.Mesh(new THREE.RingGeometry(.10,.14,32),pushContactMat);pushContactRing.position.set(0,1.03,.43);pushFxG.add(pushContactRing);
+for(var pai=0;pai<5;pai++){var puff=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),pushContactMat);puff.position.set((pai-2)*.07,1.03+(pai%2)*.06,.40);pushFxG.add(puff);pushAirPuffs.push(puff)}
+pushFxG.visible=false;var pushFxT=1,prevY1=false;
+	var valve=G(1.6,.99,-1.0);
+box(.14,.07,.16,M.dsteel,0,0,0,valve);cyY(.035,.06,M.dark,0,.065,0,valve,16);var vLed=ledM(.04,.036,.081,0x39ff7a,valve);box(.2,.015,.2,M.steel,0,-.045,0,valve);
+lbl('SOL V',0,.13,0,.2,.07,{color:'#fff',bg:'#7a3b00',fs:.7,r:5},valve);
+reg(valve,'Solenoid Valve (솔레노이드 밸브)','Y1 출력으로 코일이 여자되면 공기 흐름을 바꿔 실린더를 전진시키고, 해제되면 스프링으로 후진시킵니다.',new V3(.2,.4,0));
+var frl=G(2.4,0,-1.45);
+box(.05,.95,.05,M.dsteel,0,.475,0,frl);
+cyY(.045,.16,new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.55,roughness:.1}),-.12,.78,0,frl,20);cyY(.05,.03,M.steel,-.12,.88,0,frl,20);
+cyY(.045,.14,M.steel,.02,.78,0,frl,20);cyY(.03,.04,M.red,.02,.88,0,frl,16);
+cyY(.045,.06,M.dsteel,.16,.82,0,frl,20);
+var gaugeFace=lbl('0.50\nMPa',.16,.93,.05,.1,.1,{bg:'#fff',color:'#111',fs:.4,r:50},frl);
+reg(frl,'Air Filter · Regulator · Gauge (에어 필터/레귤레이터/압력계)','필터가 수분·이물을 걸러내고, 레귤레이터가 공급 압력(약 0.5 MPa)을 설정하며, 압력계가 현재 압력을 표시합니다.',new V3(.3,.3,0));
+var pipeS=new THREE.MeshStandardMaterial({color:0x2b8cff,roughness:.4,emissive:0x2b8cff,emissiveIntensity:.0}),pipeE=new THREE.MeshStandardMaterial({color:0x2b8cff,roughness:.4,emissive:0xff8a00,emissiveIntensity:0}),pipeR=new THREE.MeshStandardMaterial({color:0x2b8cff,roughness:.4,emissive:0x00c8ff,emissiveIntensity:0});
+var pipes=G();
+function pipe(pts,m){var c=new THREE.CatmullRomCurve3(pts.map(function(p){return new V3(p[0],p[1],p[2])}));pipes.add(new THREE.Mesh(new THREE.TubeGeometry(c,28,.011,8),m))}
+pipe([[2.4,.82,-1.45],[2.2,.9,-1.3],[1.9,1.0,-1.15],[1.68,1.0,-1.04]],pipeS);
+pipe([[1.55,1.0,-.98],[1.3,1.18,-.98],[1.0,1.2,-.9],[PUX,1.1,-.86]],pipeE);
+pipe([[1.55,1.0,-.94],[1.3,1.1,-.8],[1.1,1.22,-.62],[PUX,1.1,-.58]],pipeR);
+reg(pipes,'공압 배관 (Air Tubing)','FRL → 솔레노이드 밸브 → 실린더 전진/후진 포트로 연결된 에어 튜브입니다. 주황: 전진 라인, 하늘: 후진 라인.',new V3(0,.25,.2));
+
+/* --- 슈트 / 수거함 --- */
+var chuteD=G(),chuteN=G();
+(function(){
+ var a=Math.atan2(.45,1.0);
+ var r=box(.36,.025,1.12,M.steel,PUX,.74,.84,chuteD);r.rotation.x=a;
+ [-1,1].forEach(function(s){var w=box(.02,.08,1.12,M.steel,PUX+s*.18,.78,.84,chuteD);w.rotation.x=a});
+ var b=Math.atan2(.45,.62);
+ var r2=box(.74,.025,.36,M.steel,4.38,.74,0,chuteN);r2.rotation.z=-b;
+ [-1,1].forEach(function(s){var w=box(.74,.08,.02,M.steel,4.38,.78,s*.18,chuteN);w.rotation.z=-b});
+})();
+reg(chuteD,'Sorting Chute — 불량(금속)','실린더가 밀어낸 금속 제품을 불량 수거함으로 미끄러뜨리는 슈트입니다.',new V3(0,.3,.5));
+reg(chuteN,'Sorting Chute — 정상','벨트 끝에서 떨어지는 정상 제품을 정상 수거함으로 유도하는 슈트입니다.',new V3(.4,.3,0));
+function cbox(x,z,col,title){
+ var g=G(x,0,z),m=mat({color:col,roughness:.5});
+ box(.5,.02,.5,m,0,.01,0,g);box(.5,.4,.02,m,0,.2,.25,g);box(.5,.4,.02,m,0,.2,-.25,g);box(.02,.4,.5,m,-.25,.2,0,g);box(.02,.4,.5,m,.25,.2,0,g);
+ var c=document.createElement('canvas');c.width=256;c.height=160;var cx=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+ var p=new THREE.Mesh(new THREE.PlaneGeometry(.44,.27),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));p.position.set(0,.2,.262);g.add(p);
+ var o={g:g,draw:function(n){cx.fillStyle='#fff';cx.fillRect(0,0,256,160);cx.fillStyle=title.indexOf('불량')>=0?'#c01818':'#14803c';cx.font='700 44px '+FONT;cx.textAlign='center';cx.fillText(title,128,52);cx.fillStyle='#111';cx.font='700 70px '+FONT;cx.fillText(n+' 개',128,132);t.needsUpdate=true},items:[]};
+ o.draw(0);return o}
+var boxN=cbox(4.9,0,0x2faa5a,'정상'),boxD=cbox(PUX,1.62,0xd23a30,'불량(금속)');
+reg(boxN.g,'Collection Box — 정상 제품 수거함','정상 제품이 도착하면 수량(C0)이 증가합니다.',new V3(.5,0,0));
+reg(boxD.g,'Collection Box — 불량(금속) 수거함','분류된 금속 제품이 도착하면 수량(C1)이 증가합니다.',new V3(0,0,.5));
+var feeder=G();box(.5,.04,.7,M.dsteel,-4.15,1.14,0,feeder);[-1,1].forEach(function(s){var w=box(.5,.14,.03,M.steel,-4.15,1.04,s*.34,feeder);w.rotation.x=0});
+reg(feeder,'투입부 (Feeder)','제품이 벨트 위로 투입되는 위치입니다. 「제품 투입」 버튼으로 일반/금속 제품을 올립니다.',new V3(-.4,.4,0));
+/* ===== 볼트 · 연결부 디테일 ===== */
+(function(){
+ var B=bolt;
+ [-1,1].forEach(function(s){
+  var zd=s>0?'z':'-z';
+  /* T-슬롯 홈 + 레일 이음판(중앙) */
+  [.805,.87].forEach(function(y){box(8.6,.012,.006,M.dark,0,y,s*.371,frame)});
+  box(.34,.13,.01,M.dsteel,0,.84,s*.375,frame);
+  [-.12,0,.12].forEach(function(x){[.8,.88].forEach(function(y){B(frame,x,y,s*.38,zd,1,true)})});
+  /* 레일 양끝 엔드 플레이트 + 볼트 */
+  [-1,1].forEach(function(e){
+   box(.014,.16,.1,M.dsteel,e*4.307,.84,s*.34,frame);
+   [-.03,.03].forEach(function(dz){[.8,.88].forEach(function(y){B(frame,e*4.314,y,s*.34+dz,e>0?'x':'-x',1,true)})});
+  });
+  /* 다리 체결 브래킷 + 볼트 / 레벨링 너트 / 앵커 볼트 */
+  [-3.8,-1.3,1.3,3.8].forEach(function(x){
+   box(.11,.2,.012,M.dsteel,x,.78,s*.378,legs);
+   [-.035,.035].forEach(function(dx){[.72,.84].forEach(function(y){B(legs,x+dx,y,s*.384,zd,1,true)})});
+   B(legs,x,.5,s*.375,zd,1.3,true);
+   B(legs,x,.047,s*.34,'y',1.5);B(legs,x,.085,s*.34,'y',1.5);
+   [-.04,.04].forEach(function(dx){B(legs,x+dx,.023,s*.34+dx*s,'y',1.1,true)});
+  });
+  /* 가이드 레일 브래킷 볼트 */
+  [-3.8,-1.6,.3,1.7,3.8].forEach(function(x){if(s<0||x<.4||x>1.6){B(guide,x,.955,s*.352,zd,1,true);B(guide,x,.905,s*.352,zd,1,true)}});
+  /* 장력 조절 장치 슬롯판 볼트 */
+  [-.13,.13].forEach(function(dx){B(tens,-4.2+dx,.85,s*.4,zd,1,true)});
+  /* 롤러 축단 너트 */
+  [-2.5,-.8,.9,2.6].forEach(function(x){B(rollers,x,.7,s*.318,zd,1.1,true)});
+  /* 센서 브래킷 볼트 */
+  photoGs.forEach(function(g){[-.025,.025].forEach(function(dx){B(g,dx,.8,s*.42,'y',1,true)});B(g,0,1.06,s*.43,zd,1.2,true)});
+ });
+ /* 근접센서 고정 너트 */
+ B(prox,0,1.03,-.445,'-z',1.5,true);B(prox,0,1.03,-.40,'-z',1.5,true);[-.02,.02].forEach(function(dx){B(prox,dx,.75,-.42,'y',1,true)});
+	 /* 새 기어모터 모델의 플랜지·베이스 체결부 */
+	 [-.18,.18].forEach(function(dx){[-.18,.18].forEach(function(dy){B(motorG,4+dx,.79+dy,-.17,'-z',1.45,true)})});
+	 [-.15,.15].forEach(function(dx){B(motorG,4+dx,.18,-1.04,'y',1.25,true)});
+	 [-.12,.12].forEach(function(dx){B(motorG,4+dx,1.43,-1.02,'y',.9,true)});
+ /* 실린더: 타이로드 너트 + 설치 볼트 */
+ [-.032,.032].forEach(function(dx){[-.032,.032].forEach(function(dy){B(cylG,PUX+dx,1.03+dy,-.917,'-z',.9,true);B(cylG,PUX+dx,1.03+dy,-.523,'z',.9,true)})});
+ [-.05,.05].forEach(function(dx){[-.86,-.58].forEach(function(z){B(cylG,PUX+dx,.9,z,'y',1.2,true)})});
+ /* 투입부 플레이트 */
+ [-.2,.2].forEach(function(dx){[-.3,.3].forEach(function(dz){B(feeder,-4.15+dx,1.16,dz,'y',1.1,true)})});
+	})();
+
+	/* ===== 프레임 실물 디테일 보강: 측판 · 크로스멤버 · 육각 볼트 ===== */
+	(function(){
+	 var hw=G(),steel2=mat({color:0x7f8992,metalness:.92,roughness:.24}),dark2=mat({color:0x343b43,metalness:.8,roughness:.3}),nutM=mat({color:0xc2c9ce,metalness:.98,roughness:.2});
+	 /* 롤러와 벨트를 감싸는 양쪽 사이드 채널 */
+	 [-1,1].forEach(function(s){
+	  box(8.35,.16,.11,steel2,0,.88,s*.43,hw);
+	  box(8.1,.07,.08,dark2,0,1.02,s*.43,hw);
+	  /* 풀리 축 베어링을 체결하는 두꺼운 엔드 플레이트 */
+	  [-4.04,4.04].forEach(function(x){
+	   box(.14,.64,.08,steel2,x,.86,s*.45,hw);
+	   box(.32,.1,.1,dark2,x,.62,s*.45,hw);
+	  });
+	 });
+	 /* 프레임을 좌우로 묶는 하부 크로스멤버와 보강 브레이스 */
+	 [-3.8,-1.3,1.3,3.8].forEach(function(x){
+	  box(.1,.11,.9,steel2,x,.48,0,hw);
+	  box(.08,.52,.08,dark2,x,.43,0,hw);
+	 });
+	 [-2.55,2.55].forEach(function(x){
+	  var brace=box(2.05,.055,.055,dark2,x,.38,0,hw);brace.rotation.z=x<0?-.14:.14;
+	 });
+	 /* 실제 조립부처럼 보이는 큰 육각머리 볼트 + 원형 와셔 */
+	 function visibleBolt(x,y,z,side){
+	  var g=new THREE.Group();g.position.set(x,y,z);
+	  var w=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.012,24),M.chrome);w.rotation.x=Math.PI/2;g.add(w);
+	  var h=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.032,6),nutM);h.rotation.x=Math.PI/2;h.position.z=side*.018;g.add(h);
+	  hw.add(g);return g;
+	 }
+	 [-3.65,-2.35,-1.05,.25,1.55,2.85,3.65].forEach(function(x){
+	  [-1,1].forEach(function(s){visibleBolt(x,.88,s*.495,s)});
+	 });
+	 [-4.04,4.04].forEach(function(x){
+	  [-1,1].forEach(function(s){visibleBolt(x,.86,s*.50,s);visibleBolt(x,.65,s*.50,s)});
+	 });
+	 /* 가이드 레일 포스트와 포스트 고정 볼트 */
+	 [-3.7,-2.0,.0,2.0,3.7].forEach(function(x){
+	  [-1,1].forEach(function(s){
+	   box(.08,.35,.08,steel2,x,1.02,s*.42,hw);
+	   visibleBolt(x,1.02,s*.48,s);visibleBolt(x,.92,s*.48,s);
+	  });
+	 });
+	 /* 모터 플랜지 체결용 너트 4개 */
+	 [-1,1].forEach(function(dx){[-1,1].forEach(function(dy){visibleBolt(4+dx*.16,.85,-1.31+dy*.16,-1)});
+	 });
+	})();
+
+	/* ===== 전기 제어반 (3구역 · 문 개방형 / 참고 사진 기반) ===== */
+var CABX=-5.6,CABZ=-3.0;
+var cab=G(CABX,0,CABZ);
+var SHELL=mat({color:0xb7bcc2,metalness:.6,roughness:.45}),PLATE=mat({color:0x8c9298,metalness:.3,roughness:.7}),PLATE2=mat({color:0xa3a8ad,metalness:.3,roughness:.7}),GRN=mat({color:0x1f8a4c,roughness:.5}),CBLK=mat({color:0x15181b,roughness:.6});
+var CW=2.6,CHh=2.2,ZI=-.145;
+box(CW,CHh,.02,SHELL,0,CHh/2,-.23,cab);box(.03,CHh,.46,SHELL,-CW/2,CHh/2,0,cab);box(.03,CHh,.46,SHELL,CW/2,CHh/2,0,cab);
+box(CW+.06,.03,.46,SHELL,0,CHh,0,cab);box(CW+.04,.1,.48,M.dsteel,0,.05,0,cab);
+[-.55,.7].forEach(function(x){box(.02,1.75,.42,SHELL,x,.98,-.02,cab)});
+box(.7,1.72,.01,PLATE,-.925,.97,-.215,cab);box(1.2,1.72,.01,PLATE,.075,.97,-.215,cab);box(.55,1.72,.01,PLATE2,1.0,.97,-.215,cab);
+function ductMat(n){var c=document.createElement('canvas');c.width=64;c.height=32;var g=c.getContext('2d');g.fillStyle='#a5abb1';g.fillRect(0,0,64,32);g.fillStyle='#4a5058';for(var i=0;i<8;i++)g.fillRect(i*8+2,4,3,24);
+ var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(n)),1);t.encoding=THREE.sRGBEncoding;return mat({map:t,roughness:.6,metalness:.2})}
+function duct(x,y,w){box(w,.07,.05,ductMat(w*14),x,y,-.185,cab)}
+function vduct(x,y,h){box(.06,h,.05,M.gray,x,y,-.185,cab)}
+function din(x,y,w){box(w,.028,.012,M.steel,x,y,-.19,cab)}
+var TBCOL=[M.gray,M.gray,M.brass,M.gray,M.blue,M.gray,GRN];
+function termRow(x0,y,n,h,p,zz,dx){for(var i=0;i<n;i++)box(.02,h||.075,.05,TBCOL[(i+Math.floor(i/6))%7],x0+i*(dx||.023),y,zz||-.16,p||cab)}
+function relayRow(x0,y,n,p,zz){for(var i=0;i<n;i++){box(.05,.09,.06,M.white,x0+i*.056,y,zz||-.15,p||cab);box(.03,.02,.01,i%3?M.dark:M.red,x0+i*.056,y+.02,(zz||-.15)+.032,p||cab)}}
+/* 상단: 차단기 열 + 덕트 + 케이블 다발 */
+var mccbs=G(0,0,0);cab.add(mccbs);scene.remove(mccbs);
+duct(.075,1.76,1.12);duct(.075,1.52,1.12);duct(.075,1.2,1.12);duct(.075,1.0,1.12);duct(.075,.66,1.12);duct(-.925,.22,.62);duct(1.0,1.62,.5);
+vduct(-.54,.97,1.55);vduct(.69,.97,1.55);
+din(.075,1.64,1.1);
+for(var bi=0;bi<30;bi++){box(.034,.1,.07,M.white,-.46+bi*.036,1.64,ZI,mccbs);box(.012,.02,.01,bi%5===0?M.red:M.dark,-.46+bi*.036,1.665,ZI+.037,mccbs)}
+reg(mccbs,'Circuit Breakers (소형 차단기 MCB)','회로별 과전류·단락 보호용 소형 차단기 열입니다.',null);
+[-.4,-.34,-.28,-.22,-.16].forEach(function(x,i){var c=new THREE.CatmullRomCurve3([new V3(x,1.76,-.17),new V3(x,1.86,-.12),new V3(x+.05+i*.04,1.92,-.08)]);cab.add(new THREE.Mesh(new THREE.TubeGeometry(c,16,.012,6),CBLK))});
+/* PLC 열 (CPU · I/O 모듈) */
+var plc=G(0,0,0);cab.add(plc);scene.remove(plc);
+var ledX=[],ledY=[],cpuRun,cpuErr;
+din(.075,1.38,1.1);
+function plcMod(x,w,txt,col,tc){box(w,.26,.1,col||M.white,x,1.38,ZI,plc);box(w,.02,.102,M.blue,x,1.51,ZI,plc);lbl(txt,x,1.485,ZI+.052,w,.05,{color:tc||'#123',fs:.8},plc)}
+plcMod(-.42,.2,'24V DC PSU',M.dark,'#fff');plcMod(-.25,.12,'CPU');plcMod(-.1,.14,'IN X0-X6');plcMod(.06,.14,'OUT Y0-Y4');plcMod(.21,.12,'COM');
+cpuRun=ledM(-.28,1.42,ZI+.052,0x35ff7a,plc);cpuErr=ledM(-.22,1.42,ZI+.052,0xff3a2a,plc);lbl('RUN   ERR',-.25,1.38,ZI+.052,.1,.04,{color:'#123',fs:.7},plc);
+for(var i=0;i<7;i++)ledX.push(ledM(-.13+(i%2)*.06,1.44-Math.floor(i/2)*.035,ZI+.052,0x35ff7a,plc));
+for(var i2=0;i2<5;i2++)ledY.push(ledM(.03+(i2%2)*.06,1.44-Math.floor(i2/2)*.035,ZI+.052,0xffa51f,plc));
+reg(plc,'PLC (CPU · I/O 모듈 · 24V 전원부)','CPU가 입력(X0~X6)을 읽어 래더를 스캔하고 출력(Y0~Y4)을 결정합니다. 입력·출력 LED가 실시간 상태를 표시합니다.',null);
+/* 단자대 */
+var tb=G(0,0,0);cab.add(tb);scene.remove(tb);
+din(.075,1.11,1.1);termRow(-.46,1.11,48,.075,tb,-.16);
+din(.075,.57,1.1);termRow(-.46,.55,48,.08,tb,-.16);din(-.925,1.0,.6);termRow(-1.2,1.0,24,.075,tb,-.16);din(1.0,1.3,.5);termRow(.78,1.3,18,.075,tb,-.16);din(1.0,.55,.5);termRow(.78,.55,18,.075,tb,-.16);
+lbl('단자대 TB',-.35,1.18,-.12,.3,.05,{color:'#123',fs:.8},tb);
+reg(tb,'Terminal Block (단자대)','센서·전원·모터·밸브 배선을 중계하는 단자 열입니다. 색이 다른 단자는 전원/신호 구분용입니다.',null);
+/* 모터 제어부 (MCCB · MC · THR · 릴레이) */
+var mctl=G(0,0,0);cab.add(mctl);scene.remove(mctl);
+din(.075,.82,1.1);
+box(.1,.17,.09,M.blue,-.42,.83,ZI,mctl);lbl('MCCB',-.42,.95,ZI+.05,.1,.04,{color:'#123',fs:.8},mctl);
+box(.11,.16,.1,M.white,-.29,.83,ZI,mctl);lbl('MC',-.29,.95,ZI+.055,.1,.04,{color:'#123',fs:.8},mctl);
+box(.09,.13,.09,M.gray,-.17,.83,ZI,mctl);lbl('THR',-.17,.94,ZI+.05,.09,.04,{color:'#123',fs:.8},mctl);
+relayRow(-.07,.83,8,mctl,ZI);lbl('릴레이',.12,.93,ZI+.04,.2,.04,{color:'#123',fs:.8},mctl);
+din(1.0,.9,.5);relayRow(.78,.9,8,mctl,ZI);
+reg(mctl,'모터 제어부 (MCCB · MC · THR · 릴레이)','MCCB가 모터 회로를 보호하고, MC(전자접촉기)가 Y0 출력으로 모터 전원을 개폐하며, THR(열동계전기)이 과부하를 보호합니다.',null);
+/* 모터 드라이브(인버터) — 좌측 구역 */
+var vfdCv=document.createElement('canvas');vfdCv.width=192;vfdCv.height=96;var vfdCtx=vfdCv.getContext('2d');
+var vfdTex=new THREE.CanvasTexture(vfdCv);vfdTex.encoding=THREE.sRGBEncoding;var vfdKey='';
+function vfdDraw(t){if(t===vfdKey)return;vfdKey=t;var g=vfdCtx;g.fillStyle='#0a0603';g.fillRect(0,0,192,96);g.fillStyle='#ff9a1f';g.font='700 46px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(t,96,46);g.font='700 16px monospace';g.fillText('Hz   RUN',96,82);vfdTex.needsUpdate=true}
+var vfd=G(0,0,0);cab.add(vfd);scene.remove(vfd);
+[1.38,.72].forEach(function(y,k){
+ box(.34,.44,.14,M.dark,-.925,y,ZI,vfd);box(.3,.38,.01,M.gray,-.925,y,ZI+.074,vfd);
+ var sc=new THREE.Mesh(new THREE.PlaneGeometry(.2,.1),new THREE.MeshBasicMaterial({map:vfdTex,toneMapped:false}));sc.position.set(-.925,y+.1,ZI+.081);vfd.add(sc);
+ [-.07,.0,.07].forEach(function(dx){box(.04,.025,.01,k?M.red:M.green,-.925+dx,y-.04,ZI+.08,vfd)});box(.2,.1,.01,M.dsteel,-.925,y-.13,ZI+.08,vfd);
+});
+lbl('모터 드라이브 (Y0)',-.925,1.66,ZI+.01,.5,.06,{color:'#123',fs:.75,weight:'800'},cab);
+reg(vfd,'Motor Drive (모터 드라이브/인버터)','Y0 출력으로 구동되는 모터 구동부입니다. 디스플레이에 현재 구동 주파수가 표시됩니다.',null);
+/* 문 3개 (좌/중/우) */
+var doors=[];
+function mkDoor(hx,w,s,nm){
+ var g=new THREE.Group();g.position.set(hx,0,.235);cab.add(g);
+ box(w,1.72,.03,SHELL,s*w/2,.96,0,g);box(.04,.2,.04,M.chrome,s*(w-.07),.95,.035,g);
+ doors.push({g:g,s:s});reg(g,nm,'클릭하면 제어반 문을 열고 닫습니다. 문 안쪽에 계기·릴레이가 장착되어 있습니다.',null);return g}
+var doorL=mkDoor(-1.3,.75,1,'제어반 문 (좌)'),doorC=mkDoor(-.55,1.25,1,'제어반 문 (중)'),doorR=mkDoor(1.3,.6,-1,'제어반 문 (우)');
+lbl('PLC 제어반',.62,.95,.0165,.9,.13,{color:'#123',fs:.7},doorC);
+[.45,.85].forEach(function(y,k){
+ var c=document.createElement('canvas');c.width=192;c.height=128;var g=c.getContext('2d');g.fillStyle='#0f3b7a';g.fillRect(0,0,192,128);g.fillStyle='#bfe0ff';g.font='700 22px '+FONT;g.textAlign='center';g.fillText(k?'HMI 운전 상태':'HMI 알람',96,40);g.font='700 16px '+FONT;g.fillStyle='#7fe3a0';g.fillText(k?'AUTO · RUN':'ALARM OK',96,82);
+ var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;var p=new THREE.Mesh(new THREE.PlaneGeometry(.34,.22),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));p.position.set(.62,y+.3,-.0165);p.rotation.y=Math.PI;doorC.add(p);box(.38,.26,.01,M.dark,.62,y+.3,-.012,doorC)});
+box(.5,1.5,.01,PLATE2,-.3,.96,-.042,doorR);
+[1.5,1.22,.94,.66].forEach(function(y,k){box(.5,.025,.012,M.steel,-.3,y,-.048,doorR);if(k%2)relayRow(-.52,y+.02,8,doorR,-.075);else termRow(-.1,y+.0,20,.075,doorR,-.07,-.022)});
+box(.3,.2,.01,M.white,.3,.5,-.02,doorL);lbl('회로도\nSCHEMATIC',.3,.5,-.0265,.26,.14,{color:'#123',fs:.5},doorL).rotation.y=Math.PI;
+/* 조작부 (상단 고정 패널) */
+var cabHead=new THREE.Group();cab.add(cabHead);
+box(CW,.35,.46,SHELL,0,2.025,0,cabHead);
+var capOf={},HY=2.06;
+function pbBtn(which,x,m,txt){cyl(.045,.02,M.dark,x,HY,.235,cab);var cg=new THREE.Group();cg.position.set(x,HY,.25);cab.add(cg);
+ var c=cyl(.035,.03,m,0,0,.01,cg,24);c.userData={kind:'pb',which:which};pbMeshes.push(c);capOf[which]=cg;lbl(txt,x,1.95,.232,.14,.05,{color:'#fff',fs:.8},cab);return c}
+pbBtn('start',-.9,M.green,'기동');pbBtn('stop',-.72,M.red,'정지');
+(function(){var x=-.48;cyl(.06,.02,mat({color:0xf2c200,roughness:.5}),x,HY,.235,cab,24);var cg=new THREE.Group();cg.position.set(x,HY,.255);cab.add(cg);
+ var c=cyl(.045,.04,M.red,0,0,.02,cg,24);c.userData={kind:'pb',which:'estop'};pbMeshes.push(c);capOf.estop=cg;lbl('비상정지',x,1.95,.232,.16,.05,{color:'#fff',fs:.8},cab)})();
+var knob=new THREE.Group();knob.position.set(-.24,HY,.245);cab.add(knob);
+(function(){cyl(.045,.02,M.dark,-.24,HY,.235,cab,20);var k=cyl(.03,.03,M.chrome,0,0,.01,knob,20);var b=box(.015,.05,.02,M.red,0,.02,.03,knob);k.userData=b.userData={kind:'pb',which:'mode'};pbMeshes.push(k,b);lbl('AUTO ↔ MAN',-.24,1.95,.232,.22,.05,{color:'#fff',fs:.8},cab)})();
+function lampM(x,col,txt){var m=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0,roughness:.3});var o=new THREE.Mesh(new THREE.SphereGeometry(.035,16,10,0,Math.PI*2,0,Math.PI/2),m);o.rotation.x=Math.PI/2;o.position.set(x,HY,.235);cab.add(o);lbl(txt,x,1.95,.232,.14,.05,{color:'#fff',fs:.8},cab);return m}
+var lPwr=lampM(.1,0x3a8cff,'전원'),lRun=lampM(.28,0x35ff7a,'운전'),lStop=lampM(.46,0xff3a2a,'정지'),lFlt=lampM(.64,0xffb020,'고장');
+lbl('컨베이어 자동분류  PLC 제어반',1.0,2.12,.232,.9,.07,{color:'#fff',fs:.7,weight:'800'},cab);
+cab.scale.setScalar(1.25); /* 제어반 확대 */
+reg(cabHead,'조작부·표시부','기동/정지/비상정지 버튼, 자동·수동 선택, 전원·운전·정지·고장 표시등이 있습니다. (Y2·Y3·Y4)',null);
+/* 신호 케이블 (센서→PLC 입력 / PLC 출력→모터·밸브) */
+var cables=[];
+var DEV=[['X3',PS1X,1.06,-.4,'in'],['X4',PS2X,1.06,-.4,'in'],['X5',PRX,1.03,-.42,'in'],['X6',PUX+.05,1.075,-.64,'in'],['Y0',4,.97,-1.02,'out'],['Y1',1.6,.99,-1.0,'out']];
+	DEV.forEach(function(d,i){
+ var zL=-1.6-i*.07,cx=CABX+(i-2.5)*.08;
+ var c=new THREE.CatmullRomCurve3([new V3(d[1],d[2],d[3]),new V3(d[1],d[2]-.12,d[3]-.1),new V3(d[1],.03,zL),new V3(cx,.03,zL),new V3(cx,.03,CABZ+.05),new V3(cx,.14,CABZ+.2)]);
+ var m=new THREE.MeshStandardMaterial({color:0x3a4350,roughness:.5,emissive:0x000000});scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,48,.012,6),m));
+ cables.push({m:m,id:d[0],col:d[4]==='in'?0x35ff7a:0xffa51f});
+	});
+	/* ===== 프레임 하단 제어반 + EOCR 보호 회로 ===== */
+	var eocrPanel=G(1.25,0,-1.75),eocrCaseM=mat({color:0x59636d,metalness:.8,roughness:.32}),eocrDoorM=mat({color:0x202a34,metalness:.55,roughness:.42}),eocrBlue=mat({color:0x2365b9,metalness:.35,roughness:.3}),eocrRed=mat({color:0x8d2624,emissive:0x300000,emissiveIntensity:0,roughness:.3});
+	box(1.85,1.35,.52,eocrCaseM,0,.72,0,eocrPanel);box(1.72,1.18,.045,eocrDoorM,0,.72,.29,eocrPanel);
+	box(1.9,.08,.58,M.dsteel,0,1.43,0,eocrPanel);box(1.9,.08,.58,M.dsteel,0,.04,0,eocrPanel);
+	[-.86,.86].forEach(function(x){box(.07,1.32,.58,M.dsteel,x,.73,0,eocrPanel)});
+	/* EOCR/접촉기 모듈과 95–96 보호 접점 */
+	box(.5,.38,.08,eocrBlue,-.43,.91,.34,eocrPanel);box(.5,.38,.08,M.dsteel,.30,.91,.34,eocrPanel);
+	lbl('EOCR',-.43,.98,.39,.28,.1,{color:'#fff',bg:'#174a86',fs:.7,r:4},eocrPanel);lbl('KM',.30,.98,.39,.24,.1,{color:'#fff',bg:'#3d4650',fs:.7,r:4},eocrPanel);
+	var eocrTripLamp=new THREE.MeshStandardMaterial({color:0x451c1c,emissive:0x5b1717,emissiveIntensity:0,roughness:.28});var eocrLamp=new THREE.Mesh(new THREE.SphereGeometry(.045,16,10),eocrTripLamp);eocrLamp.position.set(-.70,1.22,.39);eocrPanel.add(eocrLamp);
+	var eocrNeedle=new THREE.Mesh(new THREE.BoxGeometry(.018,.12,.012),M.red);eocrNeedle.position.set(-.43,.91,.405);eocrNeedle.rotation.z=-.5;eocrPanel.add(eocrNeedle);
+	/* 제어반 전면 비상정지: 버튼을 누르면 NC 안전회로가 즉시 개방 */
+	box(.28,.08,.10,M.dsteel,.58,.90,.34,eocrPanel);
+	var eStopButton=cyl(.105,.09,eocrRed,.58,.99,.40,eocrPanel,24);eStopButton.userData.kind='pb';eStopButton.userData.which='estop';pbMeshes.push(eStopButton);
+	var eStopGuard=box(.34,.025,.13,M.brass,.58,1.07,.37,eocrPanel);eStopGuard.rotation.z=0;
+	lbl('E-STOP',.58,.79,.40,.30,.08,{color:'#fff',bg:'#7d211f',fs:.65,r:4},eocrPanel);
+	var panelBeaconMat=new THREE.MeshStandardMaterial({color:0x4a1717,emissive:0xff241c,emissiveIntensity:0,roughness:.25});var panelBeacon=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),panelBeaconMat);panelBeacon.position.set(.68,1.48,.05);eocrPanel.add(panelBeacon);
+	/* EOCR 트립 리셋 푸시버튼 */
+	box(.30,.08,.10,M.dsteel,.58,.48,.34,eocrPanel);var resetButton=cyl(.075,.08,M.green,.58,.57,.40,eocrPanel,24);resetButton.userData.kind='pb';resetButton.userData.which='reset';pbMeshes.push(resetButton);lbl('RESET',.58,.40,.40,.28,.07,{color:'#baffd1',bg:'#145a38',fs:.62,r:4},eocrPanel);
+	/* 제어반 전면 고장 원인 표시창 */
+	var faultCanvas=document.createElement('canvas');faultCanvas.width=512;faultCanvas.height=128;var faultCtx=faultCanvas.getContext('2d');var faultTex=new THREE.CanvasTexture(faultCanvas);faultTex.encoding=THREE.sRGBEncoding;var faultCause3D=new THREE.Mesh(new THREE.PlaneGeometry(.78,.19),new THREE.MeshBasicMaterial({map:faultTex,transparent:true,toneMapped:false}));faultCause3D.position.set(.08,.30,.395);eocrPanel.add(faultCause3D);
+	function drawFaultCause(text,color){faultCtx.fillStyle='#101820';faultCtx.fillRect(0,0,512,128);faultCtx.strokeStyle=color;faultCtx.lineWidth=5;faultCtx.strokeRect(3,3,506,122);faultCtx.fillStyle=color;faultCtx.font='700 25px '+FONT;faultCtx.textAlign='center';faultCtx.textBaseline='middle';faultCtx.fillText(text,256,64);faultTex.needsUpdate=true}
+	drawFaultCause('FAULT : NORMAL','#73e5a2');
+	/* HMI 화면: 운전 시간·총 생산 수량 카운터 */
+	var hmiCanvas=document.createElement('canvas');hmiCanvas.width=640;hmiCanvas.height=150;var hmiCtx=hmiCanvas.getContext('2d');var hmiTex=new THREE.CanvasTexture(hmiCanvas);hmiTex.encoding=THREE.sRGBEncoding;var hmiMesh=new THREE.Mesh(new THREE.PlaneGeometry(.86,.20),new THREE.MeshBasicMaterial({map:hmiTex,toneMapped:false}));hmiMesh.position.set(-.02,1.18,.405);eocrPanel.add(hmiMesh);
+	function drawHMI(runSec,total){var hh=Math.floor(runSec/3600),mm=Math.floor(runSec%3600/60),ss=Math.floor(runSec%60);hmiCtx.fillStyle='#06151a';hmiCtx.fillRect(0,0,640,150);hmiCtx.strokeStyle='#49d5d2';hmiCtx.lineWidth=5;hmiCtx.strokeRect(3,3,634,144);hmiCtx.fillStyle='#8ef8ee';hmiCtx.font='700 25px '+FONT;hmiCtx.textAlign='left';hmiCtx.fillText('HMI · MOTOR / PRODUCTION',18,31);hmiCtx.font='700 31px monospace';hmiCtx.fillText('RUN '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0'),18,84);hmiCtx.fillText('TOTAL '+String(total).padStart(4,'0')+' EA',350,84);hmiCtx.font='600 18px '+FONT;hmiCtx.fillStyle='#9bb9bd';hmiCtx.fillText('MOTOR RUN TIME',20,123);hmiCtx.fillText('PRODUCTION COUNT',352,123);hmiTex.needsUpdate=true}
+	drawHMI(0,0);
+	/* 95–96 NC 접점 블록과 제어선 */
+	box(.30,.22,.07,M.white,-.43,.55,.34,eocrPanel);lbl('95–96 NC',-.43,.56,.39,.25,.07,{color:'#111',fs:.58},eocrPanel);
+	box(.035,.025,.02,M.cyan,-.18,.73,.39,eocrPanel);box(.27,.018,.018,M.cyan,-.30,.73,.39,eocrPanel);box(.27,.018,.018,M.cyan,.12,.73,.39,eocrPanel);
+	box(.28,.018,.018,M.red,.06,.48,.39,eocrPanel);lbl('E-STOP NC',.06,.42,.39,.34,.06,{color:'#ffb0aa',fs:.48},eocrPanel);
+	/* 전원·트립·운전 표시와 제어반 명판 */
+	var eocrRunLamp=new THREE.MeshStandardMaterial({color:0x174d2c,emissive:0x1cba66,emissiveIntensity:1.8,roughness:.28});var er=new THREE.Mesh(new THREE.SphereGeometry(.04,16,10),eocrRunLamp);er.position.set(.54,.55,.39);eocrPanel.add(er);
+	lbl('EOCR PROTECTION / 95–96',0,1.27,.39,.95,.08,{color:'#dce9f5',fs:.56},eocrPanel);
+	lbl('CONTROL PANEL · UNDER FRAME',0,.20,.31,.92,.07,{color:'#b9c8d8',bg:'#123b63',fs:.5,r:4},eocrPanel);
+	reg(eocrPanel,'EOCR 보호 제어반','컨베이어 프레임 하단의 제어반입니다. EOCR이 모터 전류를 감시하고 과전류가 설정값을 넘으면 95–96 NC 접점을 개방해 KM 접촉기와 모터를 차단합니다.',new V3(.4,.35,-.2));
+	var eocrHome=eocrPanel.position.clone(),motorHome=motorG.position.clone(),fault3DKey='';
+	var drive={load:30,amps:0,rms:0,rpm:0,trip:false,tripT:0,setting:5.5};
+		var pushItem=null,proxPrev=false;
+	var rig=new THREE.Group(),SCALE=1.5;
+scene.children.slice(sc0).forEach(function(o){rig.add(o)});
+rig.scale.setScalar(SCALE);scene.add(rig);
+
+/* ===== 시뮬레이션 상태 / PLC ===== */
+var S={X:[0,0,0,0,0,0,1],Y:[0,0,0,0,0],M10:0,M0:0,M2:0,M7:0,T0:0,T1:0,inT:0,C0:0,C1:0,mix:0,cylCount:0,vb:0,cyl:0,
+ pbStart:0,pbStop:0,estop:0,mode:'auto',mY0:0,mY1:0,fault:'none',jamUsed:0,step:-1,faultMsg:'',auto:true,autoT:1.5,seqI:0,rnd:true,fT:14+Math.random()*8};
+var items=[];
+var STEPS=['① 기동 — 시작 버튼 → 모터 회전, 벨트 이동','② 제품 투입 — 제품이 벨트 위에 놓임','③ 제품 감지 — 투입 광전센서(X3) 작동','④ 제품 판별 — 근접센서(X5)로 금속 여부 판별','⑤ 분류 — 실린더 전진, 제품을 옆으로 밀어냄','⑥ 복귀 — 실린더 후진, 다음 제품 대기','⑦ 배출 — 수거함 도착, 수량 카운트 증가','⑧ 정지 — 정지 버튼 → 벨트·모터 정지'];
+var msgEl=$('#msg'),pathEl=$('#path');
+function say(t,k){msgEl.textContent=t;msgEl.className=k||''}
+var vis={flash:0};
+function step(k){S.step=k;pathEl.textContent=STEPS[k]}
+function sense(x,metalOnly){for(var i=0;i<items.length;i++){var it=items[i];if((it.st==='belt'||it.st==='stuck')&&Math.abs(it.x-x)<sensorRange*sensorSensitivity&&it.z>-.3&&it.z<.3&&(!metalOnly||it.metal))return true}return false}
+var itemMats={n:mat({color:0xe6a23c,roughness:.5}),m:mat({color:0x9aa3ad,metalness:.95,roughness:.22})};
+function spawn(metal,quiet){
+ if(S.estop){if(!quiet)say('비상정지 상태에서는 제품을 투입할 수 없습니다.','warn');return false}
+ var lx=BX1;items.forEach(function(it){if(it.st==='belt'||it.st==='stuck')lx=Math.min(lx,it.x)});
+ if(lx<-3.8+2.4){if(!quiet)say('투입부에 제품이 남아 있습니다. 잠시 후 다시 투입하세요.','warn');return false}
+ var mesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.2),metal?itemMats.m:itemMats.n);rig.add(mesh);
+ if(metal){var b=box(.205,.03,.205,M.dark,0,0,0,mesh)}
+	 items.push({x:-3.8,z:0,y:BY+.08,st:'belt',metal:!!metal,mesh:mesh,pass:0,t:0,pushing:false});
+ step(1);if(!quiet)say((metal?'금속':'일반')+' 제품을 투입했습니다.','');return true}
+function startChute(it,kind){
+	 it.st='chute';it.kind=kind;it.t=0;it.p0={x:it.x,y:it.y,z:it.z};
+ if(kind==='n'){it.p1={x:4.62,y:.58,z:0};it.p2={x:4.9+(Math.random()-.5)*.12,y:.2,z:(Math.random()-.5)*.14}}
+ else{it.p1={x:it.x,y:.58,z:1.3};it.p2={x:PUX+(Math.random()-.5)*.12,y:.2,z:1.62+(Math.random()-.5)*.1}}}
+function land(it){
+ it.st='box';var b=it.kind==='n'?boxN:boxD;b.items.push(it);if(b.items.length>6){var o=b.items.shift();rig.remove(o.mesh);items.splice(items.indexOf(o),1)}
+ if(it.kind==='n'){S.C0++;if(it.metal){S.mix++;fault('센서 미감지 — 금속(불량) 제품이 정상 수거함으로 혼입됨 (X5 미감지)')}}else S.C1++;
+ b.draw(it.kind==='n'?S.C0:S.C1);step(6)}
+function updItems(dt){
+ var jx=null;items.forEach(function(it){if(it.st==='stuck')jx=it.x});
+ for(var i=items.length-1;i>=0;i--){var it=items[i];
+	 if(it.st==='belt'){
+	   it.x+=S.vb*dt;if(jx!==null&&it.x<jx)it.x=Math.min(it.x,jx-.22);
+   if(!it.pass&&it.x>=PRX){it.pass=1;step(3)}
+		   var hz=HEAD0+S.cyl*STROKE;
+		   if(pushItem===it&&S.cyl>.38&&Math.abs(it.x-PUX)<.18){
+		    it.pushing=true;var pushTarget=.06+Math.max(0,S.cyl-.38)*.72;it.z=lerp(it.z,pushTarget,1-Math.exp(-dt*18));it.mesh.rotation.y+=dt*5;it.mesh.rotation.x=lerp(it.mesh.rotation.x,-.12,1-Math.exp(-dt*8));it.mesh.scale.x=lerp(it.mesh.scale.x,1.08,1-Math.exp(-dt*14));it.mesh.scale.z=lerp(it.mesh.scale.z,.90,1-Math.exp(-dt*14));
+		   }else{it.mesh.scale.x=lerp(it.mesh.scale.x,1,1-Math.exp(-dt*8));it.mesh.scale.z=lerp(it.mesh.scale.z,1,1-Math.exp(-dt*8));
+		   }
+   if(it.z>.33)startChute(it,'d');else if(it.x>4.02)startChute(it,'n');
+   else if(S.fault==='jam'&&!S.jamUsed&&it.x>=-.75){it.st='stuck';S.jamUsed=1}
+  }else if(it.st==='chute'){
+   it.t+=dt;var d1=.75,d2=.38,a,b,u;
+	   if(it.t<d1){u=it.t/d1;u=u*u*.6+u*.4;a=it.p0;b=it.p1}else{u=Math.min(1,(it.t-d1)/d2);u=u*u;a=it.p1;b=it.p2}it.x=lerp(a.x,b.x,u);it.y=lerp(a.y,b.y,u);it.z=lerp(a.z,b.z,u);it.mesh.rotation.z+=dt*(it.kind==='n'?-2:0);it.mesh.rotation.x+=dt*(it.kind==='d'?2:0);
+   if(it.t>=d1+d2)land(it);
+  }
+ }
+}
+	function fault(msg){S.M7=1;S.M10=0;S.M2=0;S.faultMsg=msg;say('⚠ 고장: '+msg,'err');vis.flash=1}
+	function updDrive(dt){
+	 var running=S.Y[0]||S.vb>.02,loadBoost=S.fault==='jam'?1.35:0,boxLoad=0;
+	 items.forEach(function(it){if(it.st==='belt'||it.st==='stuck')boxLoad+=it.metal?.45:.28});
+	 var target=running?(1.15+drive.load*.055+boxLoad+loadBoost):0;
+	 drive.amps=lerp(drive.amps,target,1-Math.exp(-dt*5));
+	 /* 전류가 높아질수록 불평형·부하 증가를 가정해 진동 RMS가 커지는 교육용 모델 */
+	 drive.rms=running?Math.max(0,drive.amps-1.1)*.18:0;
+	 drive.rpm=running?(S.vb/VB)*1750:0;
+	 if(running&&drive.amps>drive.setting){drive.tripT+=dt}else drive.tripT=Math.max(0,drive.tripT-dt*1.8);
+	 if(!drive.trip&&drive.tripT>1.15){drive.trip=true;S.M7=1;S.M10=0;S.M2=0;S.Y[0]=0;S.Y[1]=0;S.faultMsg='EOCR 과전류 트립 — '+drive.amps.toFixed(1)+' A / 설정 '+drive.setting.toFixed(1)+' A';startTripAlarm();say('⚠ EOCR 트립: 보호 접점 95–96 개방 · '+drive.faultMsg,'err');vis.flash=1}
+	}
+	function simStep(dt){
+	 var X=S.X,Y=S.Y;
+	 S.vb+=((Y[0]?VB*beltSpeed:0)-S.vb)*(1-Math.exp(-dt*9));
+	 var tg=(Y[1]&&S.fault!=='cyl')?1:0;S.cyl+=Math.sign(tg-S.cyl)*Math.min(Math.abs(tg-S.cyl),dt/cylStrokeTime);
+ updItems(dt);
+ var pX=X.slice();
+ X[0]=S.pbStart?1:0;X[1]=S.pbStop?1:0;X[2]=S.estop?1:0;
+ X[3]=sense(PS1X)?1:0;X[4]=sense(PS2X)?1:0;X[5]=(S.fault==='sensor'?0:(sense(PRX,true)?1:0));X[6]=S.cyl<.03?1:0;
+ var r=function(i){return X[i]&&!pX[i]};
+ if(S.mode==='auto'){
+  var m10=(X[0]||S.M10)&&!X[1]&&!X[2]&&!S.M7?1:0;
+  if(m10&&!S.M10)step(0);if(!m10&&S.M10&&(X[1]||X[2]))step(7);
+  S.M10=m10;
+  if(r(3)){S.inT++;step(2)}if(r(4)&&S.inT>0)S.inT--;
+		  if(r(5)){
+		   var metalTarget=null;for(var mi=0;mi<items.length;mi++){var mit=items[mi];if(mit.st==='belt'&&mit.metal&&Math.abs(mit.x-PRX)<Math.max(.18,sensorRange*1.8*sensorSensitivity)){metalTarget=mit;break}}
+		   if(metalTarget&&S.M10){pushItem=metalTarget;S.M0=1;S.T1=0;step(3);say('유도형 근접센서 금속 검출 · 실린더 위치로 이송 중','ok');scadaEvent('PRX 금속 검출 → 실린더 앞까지 대상 추적','bad')}
+		  }
+	  if(pushItem&&pushItem.st==='belt'&&pushItem.x>=PUX-.12&&!S.M2&&S.M10){S.M2=1;S.T1=0;step(4);say('금속부품 도착 · 실린더 전진','ok');scadaEvent('금속부품이 실린더 위치 도착 → 실린더 전진','bad')}
+  if(S.M2){S.T1+=dt;if(S.cyl>.97&&(!pushItem||pushItem.st==='chute'||pushItem.x>PUX+.22)){S.M2=0;pushItem=null}if(S.T1>1.6&&X[6])fault('실린더 작동 실패 — 전진하지 않음 (솔레노이드/공압 점검)')}
+	  if(r(6)&&!S.M2&&!pushItem&&S.M0){S.M0=0;step(5)}
+  if(S.inT>0&&Y[0])S.T0+=dt;else if(S.inT===0)S.T0=0;if(r(4))S.T0=0;
+  if(S.T0>9){S.T0=0;fault('제품 걸림 — 투입 후 분류 위치에 도달하지 않음 (T0 초과)')}
+  if(X[2]){S.M2=0}
+	  Y[0]=(S.M10&&X[6]&&!X[2]&&!S.M7)?1:0;Y[1]=(S.M2&&!X[2])?1:0;
+ }else{
+  S.M10=0;S.M2=0;Y[0]=(S.mY0&&!X[2]&&!S.M7)?1:0;Y[1]=(S.mY1&&!X[2])?1:0;
+ }
+ Y[2]=(S.M10||(S.mode==='man'&&Y[0]))?1:0;Y[3]=(!Y[2]&&!S.M7)?1:0;Y[4]=(S.M7||X[2])?1:0;
+ if(S.auto&&Y[0]){S.autoT-=dt;if(S.autoT<=0){if(spawn(S.seqI%3===2,true)){S.seqI++;S.autoT=4.2}else S.autoT=1}}
+ if(S.rnd&&S.mode==='auto'&&Y[0]&&S.fault==='none'&&!S.M7){S.fT-=dt;if(S.fT<=0){setFault(['jam','sensor','cyl'][Math.floor(Math.random()*3)]);S.fT=18+Math.random()*14}}
+}
+function resetFault(quiet){
+ for(var i=items.length-1;i>=0;i--){if(items[i].st==='stuck'||(items[i].st==='belt'&&Math.abs(items[i].x-PUX)<.4)){rig.remove(items[i].mesh);items.splice(i,1)}}
+	 S.M7=0;S.M2=0;S.T0=0;S.faultMsg='';S.jamUsed=0;pushItem=null;drive.trip=false;drive.tripT=0;stopTripAlarm();
+ S.M0=items.some(function(it){return it.metal&&it.st==='belt'&&it.x>PRX-.1&&it.x<PS2X})?1:0;
+ S.inT=items.filter(function(it){return it.st==='belt'&&it.x>PS1X-.1&&it.x<PS2X-.1}).length;
+ if(!quiet)say('고장을 해제했습니다. 기동 버튼으로 재가동하세요.','ok')}
+var FN={jam:'제품 걸림',sensor:'센서 미감지 (근접센서)',cyl:'실린더 작동 실패'},FC={jam:0xff5a4d,sensor:0xffb020,cyl:0xb46bff},FCS={jam:'#ff5a4d',sensor:'#ffb020',cyl:'#b46bff'};
+var FD={jam:'다음 제품이 벨트에서 걸립니다.',sensor:'금속 제품이 판별되지 않아 정상 수거함으로 섞입니다.',cyl:'금속 제품 분류 시 실린더가 전진하지 않습니다.'};
+function setFault(k,quiet){S.fault=k;S.jamUsed=0;
+ if(k==='none'){items.forEach(function(it){if(it.st==='stuck')it.st='belt'})}
+ else if(!quiet){say('⚠ 고장 발생: '+FN[k]+' — '+FD[k],'warn');vis.flash=.6}}
+function fixAll(){
+ if(S.fault==='none'&&!S.M7){say('현재 고장이 없습니다.','ok');return}
+ resetFault(true);setFault('none',true);S.fT=14+Math.random()*10;
+ if(S.mode==='auto'&&!S.estop)S.M10=1;
+ say('🔧 고장을 수리했습니다. 자동 모드로 재가동합니다.','ok')}
+var fKey='';
+function updFault(){
+ var k=S.fault,key=k+S.M7+S.faultMsg+S.rnd;if(key===fKey)return;fKey=key;
+ ['jam','sensor','cyl'].forEach(function(n){$('#fc'+n).classList.toggle('on',k===n)});
+ var el=$('#fstat');
+ if(k==='none'&&!S.M7){el.textContent='정상 운전';el.style.color='#35ff7a'}
+ else{el.textContent=(S.M7?'■ 고장 정지 — ':'● 발생 — ')+(k==='none'?'':FN[k]+' · ')+(S.M7?S.faultMsg:FD[k]);el.style.color=k==='none'?'#ffb020':FCS[k]}
+ var c=k==='none'?0xffb020:FC[k];lFlt.color.setHex(c);lFlt.emissive.setHex(c);
+}
+window.__twin={S:S,sim:simStep,spawn:spawn,items:items,reset:resetFault,setFault:setFault,fix:fixAll};
+
+/* ===== 카메라 / 입력 ===== */
+var cam={yaw:0,pitch:.36,dist:15,target:new V3(0,1.3,0)},goal=null,keys={};
+var VIEWS={all:[0,.36,15,0,1.3,0],sort:[.35,.5,6.4,1.5,1.4,.3],cab:[0,.1,7.6,-8.4,1.9,-4.6],motor:[.9,.35,5,6,1.3,-1.1],detail:[.7,.28,3.3,5.6,1.25,-.2]};
+function setView(n){var v=VIEWS[n];goal={yaw:v[0],pitch:v[1],dist:v[2],tx:v[3],ty:v[4],tz:v[5]}}
+function resize(){
+ var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);
+ var a=w/h;camera.aspect=a;camera.fov=a>=1.2?50:Math.min(86,2*Math.atan(Math.tan(35*Math.PI/180)/a)*180/Math.PI);camera.updateProjectionMatrix();
+}
+function updCam(){
+ cam.pitch=clamp(cam.pitch,-1.55,1.55);cam.dist=clamp(cam.dist,.8,120);
+ var cp=Math.cos(cam.pitch);
+ camera.position.set(cam.target.x+Math.sin(cam.yaw)*cp*cam.dist,cam.target.y+Math.sin(cam.pitch)*cam.dist,cam.target.z+Math.cos(cam.yaw)*cp*cam.dist);
+ camera.lookAt(cam.target);
+}
+var ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pick(e){var r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+ var h=ray.intersectObjects(pbMeshes.concat(partMeshes),false);return h.length?h[0].object:null}
+var infoEl=$('#info');
+	function showInfo(p){if(!p){infoEl.style.display='none';return}infoEl.innerHTML='<b>'+p.name+'</b><br><span>'+p.desc+'</span>';infoEl.style.display='block'}
+	var doorOpen=true,doorT=1;
+	var audioCtx=null,alarmTimer=0,alarmActive=false;
+	function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
+	function startTripAlarm(){ensureAudio();if(alarmActive)return;alarmActive=true;var n=0;function beep(){if(!alarmActive)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='square';o.frequency.value=n++%2?560:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.2);alarmTimer=setTimeout(beep,430)}beep()}
+	function stopTripAlarm(){alarmActive=false;clearTimeout(alarmTimer);alarmTimer=0}
+	function toggleDoor(){doorOpen=!doorOpen;$('#btnDoor').textContent=doorOpen?'제어반 문 닫기':'제어반 문 열기'}
+	function toggleEstop(){S.estop=S.estop?0:1;$('#btnEst').classList.toggle('on',!!S.estop);$('#btnEst').textContent=S.estop?'비상정지 해제':'비상정지';if(S.estop){S.pbStart=0;S.M10=0;S.M2=0;S.Y[0]=0;S.Y[1]=0;S.vb=0;pushItem=null;stopTripAlarm()}say(S.estop?'⚠ E-STOP — NC 안전회로 개방 · 모터 출력이 즉시 차단되었습니다.':'비상정지를 해제했습니다.',S.estop?'err':'ok')}
+function toggleMode(){S.mode=S.mode==='auto'?'man':'auto';S.mY0=S.mY1=0;$('#btnMode').textContent=S.mode==='auto'?'자동 모드 (PLC 제어)':'수동 모드 (직접 조작)';$('#btnMode').classList.toggle('on',S.mode==='man');say(S.mode==='auto'?'자동 모드: PLC 래더가 공정을 제어합니다.':'수동 모드: 아래 버튼으로 모터·실린더를 직접 조작합니다.','')}
+function setPB(w,on){if(w==='start'){S.pbStart=on?1:0;if(on)ensureAudio()}else if(w==='stop')S.pbStop=on?1:0}
+function activate(o){
+ var u=o.userData;
+	 if(u.kind==='pb'){if(u.which==='estop')toggleEstop();else if(u.which==='mode')toggleMode();else if(u.which==='reset')fixAll();return}
+ var g=u.owner;if(!g)return;
+ if(doors.some(function(d){return d.g===g}))toggleDoor();
+ showInfo(g.userData.part);
+}
+var ptrs=new Map(),pinch0=0,dist0=0;
+canvas.addEventListener('pointerdown',function(e){
+ canvas.setPointerCapture(e.pointerId);canvas.focus();goal=null;
+ var p={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,hit:null,moved:false,pb:null};ptrs.set(e.pointerId,p);
+ if(ptrs.size===1){var h=pick(e);p.hit=h;if(h&&h.userData.kind==='pb'&&(h.userData.which==='start'||h.userData.which==='stop')){p.pb=h.userData.which;setPB(p.pb,true)}}
+ else if(ptrs.size===2){var a=Array.from(ptrs.values());pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dist0=cam.dist;a.forEach(function(q){q.hit=null;q.moved=true})}
+});
+canvas.addEventListener('pointermove',function(e){
+ var p=ptrs.get(e.pointerId);
+ if(!p){if(e.pointerType==='mouse'){var h=pick(e);canvas.style.cursor=h?'pointer':'grab'}return}
+ var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>6)p.moved=true;
+ if(ptrs.size===2){var a=Array.from(ptrs.values());var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch0>0)cam.dist=dist0*pinch0/d}
+ else if(!p.pb&&(p.moved||!p.hit)){cam.yaw-=dx*.005;cam.pitch+=dy*.004}
+});
+function endPtr(e){var p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
+ if(p.pb)setPB(p.pb,false);else if(!p.moved&&e.type==='pointerup'){if(p.hit)activate(p.hit);else showInfo(null)}
+ if(ptrs.size<2)pinch0=0}
+canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('wheel',function(e){e.preventDefault();goal=null;cam.dist*=(1+Math.sign(e.deltaY)*.08)},{passive:false});
+window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+window.addEventListener('resize',resize);
+
+/* ===== HUD ===== */
+function holdBtn(id,which){var b=$(id);
+ b.addEventListener('pointerdown',function(e){e.preventDefault();b.setPointerCapture(e.pointerId);setPB(which,true)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){setPB(which,false)})})}
+holdBtn('#btnStart','start');holdBtn('#btnStop','stop');
+$('#btnEst').addEventListener('click',toggleEstop);$('#btnFix').addEventListener('click',fixAll);$('#btnRnd').addEventListener('click',function(){S.rnd=!S.rnd;this.textContent=S.rnd?'랜덤 고장 ON':'랜덤 고장 OFF';this.classList.toggle('on',S.rnd)});$('#btnMode').addEventListener('click',toggleMode);
+$('#btnMan0').addEventListener('click',function(){if(S.mode!=='man'){say('수동 모드로 전환 후 사용하세요.','warn');return}S.mY0=S.mY0?0:1;this.classList.toggle('on',!!S.mY0)});
+$('#btnMan1').addEventListener('click',function(){if(S.mode!=='man'){say('수동 모드로 전환 후 사용하세요.','warn');return}S.mY1=S.mY1?0:1;this.classList.toggle('on',!!S.mY1)});
+$('#btnAuto').addEventListener('click',function(){S.auto=!S.auto;this.textContent=S.auto?'자동 투입 ON':'자동 투입 OFF';this.classList.toggle('on',S.auto)});
+		var expOn=false,ex=0,showSens=true,showSig=true;
+			$('#beltSpeedRange').addEventListener('input',function(){beltSpeed=this.value/100;$('#beltSpeedRead').textContent=this.value+'%';say('컨베이어 벨트 속도를 '+this.value+'%로 설정했습니다.','')});
+			$('#sensorRangeRange').addEventListener('input',function(){sensorRange=this.value/100;$('#sensorRangeRead').textContent=this.value+' cm';say('센서 감지 범위를 '+this.value+' cm로 설정했습니다.','')});
+			$('#sensorSensitivityRange').addEventListener('input',function(){sensorSensitivity=this.value/100;$('#sensorSensitivityRead').textContent=this.value+'%';say('센서 감도를 '+this.value+'%로 설정했습니다.','')});
+			$('#cylTimingRange').addEventListener('input',function(){cylStrokeTime=this.value/100;$('#cylTimingRead').textContent=cylStrokeTime.toFixed(2)+' s';say('실린더 작동시간을 '+cylStrokeTime.toFixed(2)+'초로 설정했습니다.','')});
+			$('#btnCylReset').addEventListener('click',function(){S.cylCount=0;$('#cylCountRead').textContent='0';say('실린더 작동 횟수 카운터를 리셋했습니다.','ok')});
+		$('#loadRange').addEventListener('input',function(){drive.load=+this.value;$('#loadRead').textContent=this.value+'%';say('부하를 '+this.value+'%로 설정했습니다. 전류 변화를 관찰하세요.','')});
+	$('#eocrSet').addEventListener('change',function(){var v=clamp(+this.value||5.5,1,12);drive.setting=v;this.value=v.toFixed(1);say('EOCR 설정 전류를 '+v.toFixed(1)+' A로 변경했습니다.','ok')});
+	$('#btnExp').addEventListener('click',function(){expOn=!expOn;this.classList.toggle('on',expOn);this.textContent=expOn?'분해 보기 ON':'분해 보기 OFF'});
+$('#btnSens').addEventListener('click',function(){showSens=!showSens;this.classList.toggle('on',showSens);this.textContent=showSens?'센서 감지영역 ON':'센서 감지영역 OFF'});
+$('#btnSig').addEventListener('click',function(){showSig=!showSig;this.classList.toggle('on',showSig);this.textContent=showSig?'신호 흐름 ON':'신호 흐름 OFF'});
+$('#btnDoor').addEventListener('click',toggleDoor);
+document.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.v)})});
+$('#btnLight').addEventListener('click',function(){L.on=!L.on;this.textContent=L.on?'형광등 ON':'형광등 OFF';this.classList.toggle('on',L.on);if(L.on)L.flick=.75});
+$('#sldLight').addEventListener('input',function(){L.level=this.value/100;$('#lvTxt').textContent=this.value+'%'});
+if(window.innerWidth<760){$('#panel').open=false;$('#mon').open=false}
+/* PLC 모니터 구성 */
+var IOX=['X0 시작','X1 정지','X2 비상정지','X3 투입센서','X4 분류센서','X5 금속감지','X6 실린더복귀'],IOY=['Y0 모터','Y1 솔레노이드','Y2 운전등','Y3 정지등','Y4 경고등'];
+var LAD=['① 자기유지: [X0 ∨ M10]─[/X1]─[/X2]─[/M7] → M10  (Y0 모터)','② 투입 감지: X3↑ → 이송중 카운트 +1, T0(9s) 감시','③ 금속 판별: X5↑ → M0(금속 플래그) SET','④ 분류: X4↑ ∧ M0 → M2 → Y1 솔레노이드','⑤ 복귀 확인: X6↑ → M0 RESET, Y0 재가동','⑥ 수량 카운터: C0 정상 / C1 불량','⑦ 비상정지·고장: X2 ∨ T0초과 ∨ 실린더 실패 → M7, Y4'];
+$('#monBody').innerHTML='<div class="mh">입력 (X)</div><div class="pw">'+IOX.map(function(n,i){return'<span class="pill x" id="ix'+i+'"><i></i>'+n+'</span>'}).join('')+'</div><div class="mh">출력 (Y)</div><div class="pw">'+IOY.map(function(n,i){return'<span class="pill y" id="iy'+i+'"><i></i>'+n+'</span>'}).join('')+'</div><div class="mh">수량</div><div id="cnt"></div><div class="mh">공정 8단계</div><ol id="stp">'+STEPS.map(function(t){return'<li>'+t.slice(2)+'</li>'}).join('')+'</ol><div class="mh">래더 (자동 모드)</div><ul id="lad">'+LAD.map(function(t){return'<li>'+t+'</li>'}).join('')+'</ul>';
+var monKey='';
+function updMon(){
+ var X=S.X,Y=S.Y,key=X.join('')+Y.join('')+S.C0+'/'+S.C1+'/'+S.mix+S.step+S.M0+S.M2+S.M7+S.inT+S.mode+S.seqI;if(key===monKey)return;monKey=key;
+ X.forEach(function(v,i){$('#ix'+i).classList.toggle('on',!!v)});Y.forEach(function(v,i){$('#iy'+i).classList.toggle('on',!!v)});
+ $('#cnt').innerHTML='정상 <b>'+S.C0+'</b> · 불량 <b>'+S.C1+'</b>'+(S.mix?' · <span style="color:#ff8d84">혼입 '+S.mix+'</span>':'')+' · 이송중 '+S.inT+' · 다음 투입: <b>'+(S.seqI%3===2?'금속':'일반')+'</b>';
+ var ls=document.querySelectorAll('#stp li');ls.forEach(function(l,i){l.classList.toggle('cur',i===S.step)});
+ var on=[S.M10,S.inT>0,S.M0,S.M2,X[6]&&!S.M2,S.C0+S.C1>0,S.M7||X[2]],rl=document.querySelectorAll('#lad li');rl.forEach(function(l,i){l.classList.toggle('on',!!on[i])});
+}
+
+/* ===== 애니메이션 ===== */
+	var hmiRunSec=0,hmiDrawT=0,scadaHistory=[],scadaEvents=[],scadaSample=0,scadaLastEvent='',scadaLastProd=0;
+	var chart=$('#currentChart'),chartCtx=chart.getContext('2d');
+	function scadaEvent(text,kind){var now=new Date(),stamp=String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');scadaEvents.unshift({t:stamp,text:text,kind:kind||''});if(scadaEvents.length>6)scadaEvents.pop();$('#scadaEvents').innerHTML=scadaEvents.map(function(e){return'<div class="'+e.kind+'">['+e.t+'] '+e.text+'</div>'}).join('')}
+	function drawSCADA(){var w=chart.width,h=chart.height,g=chartCtx;g.clearRect(0,0,w,h);g.fillStyle='#09121b';g.fillRect(0,0,w,h);g.strokeStyle='#243c4d';g.lineWidth=1;for(var gy=0;gy<=4;gy++){var yy=h-gy*h/4;g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke();g.fillStyle='#6f8798';g.font='16px sans-serif';g.fillText((gy*3)+'A',8,yy-4)}if(scadaHistory.length<2)return;g.beginPath();scadaHistory.forEach(function(v,i){var x=i/(scadaHistory.length-1)*w,y=h-Math.min(12,v)/12*h;i?g.lineTo(x,y):g.moveTo(x,y)});g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.fillStyle='rgba(58,160,255,.18)';g.fill();g.beginPath();scadaHistory.forEach(function(v,i){var x=i/(scadaHistory.length-1)*w,y=h-Math.min(12,v)/12*h;i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle='#48b7ff';g.lineWidth=4;g.stroke();var peak=Math.max.apply(null,scadaHistory);$('#chartPeak').textContent='피크 '+peak.toFixed(1)+' A'}
+	function recordScada(dt){scadaSample+=dt;if(scadaSample<.2)return;scadaSample=0;scadaHistory.push(drive.amps);if(scadaHistory.length>90)scadaHistory.shift();drawSCADA()}
+	scadaEvent('SCADA 기록 시작 · EOCR '+drive.setting.toFixed(1)+' A','good');
+	var last=performance.now();
+function tick(dt,now){
+ var f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),r=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
+ if(f||r){goal=null;var sp=3*dt;cam.target.x+=(-Math.sin(cam.yaw)*f+Math.cos(cam.yaw)*r)*sp;cam.target.z+=(-Math.cos(cam.yaw)*f-Math.sin(cam.yaw)*r)*sp}
+ if(goal){var kg=1-Math.exp(-dt*3.2);cam.yaw=lerp(cam.yaw,goal.yaw,kg);cam.pitch=lerp(cam.pitch,goal.pitch,kg);cam.dist=lerp(cam.dist,goal.dist,kg);cam.target.x=lerp(cam.target.x,goal.tx,kg);cam.target.y=lerp(cam.target.y,goal.ty,kg);cam.target.z=lerp(cam.target.z,goal.tz,kg)}
+ updCam();
+ var k=1-Math.exp(-dt*14);
+ var tg=L.on?L.level:0;
+ if(L.flick>0){L.flick-=dt;L.flickT-=dt;if(L.flickT<=0){L.flickT=.06+Math.random()*.06;L.flickV=Math.random()>.45?1:.12}}else L.flickV=1;
+ L.cur=lerp(L.cur,tg*L.flickV,1-Math.exp(-dt*(L.flick>0?40:6)));applyLight(L.cur);
+		 simStep(dt);
+		 updDrive(dt);
+	 if(S.Y[0]&&!S.estop&&!drive.trip)hmiRunSec+=dt;
+	 hmiDrawT+=dt;if(hmiDrawT>.25){hmiDrawT=0;drawHMI(hmiRunSec,S.C0+S.C1)}
+	 if(S.C0+S.C1>scadaLastProd){scadaLastProd=S.C0+S.C1;scadaEvent('생산 카운터 증가 · 총 '+scadaLastProd+' EA','good')}
+	 var stateKey=drive.trip+'|'+S.estop+'|'+S.fault;if(stateKey!==scadaLastEvent){scadaLastEvent=stateKey;if(drive.trip)scadaEvent('EOCR 과전류 트립 · 전류 '+drive.amps.toFixed(1)+' A','bad');else if(S.estop)scadaEvent('E-STOP 작동 · 모터 출력 차단','bad');else if(S.fault!=='none')scadaEvent('고장 상태 · '+(FN[S.fault]||S.fault),'bad');else scadaEvent('정상 운전 상태 복귀','good')}
+	 recordScada(dt);
+	 var X=S.X,Y=S.Y;
+	 var ir=$('#proxRead');ir.textContent=X[5]?'금속 검출 · 실린더 위치로 추적 중':'근접센서 대기 · 금속 검출 준비';ir.className='driveState'+(X[5]?' trip':'');
+		 var pushCmd=!!Y[1];if(pushCmd&&!prevY1){pushFxT=0;pushFxG.visible=true;S.cylCount++;$('#cylCountRead').textContent=S.cylCount;say('실린더 전진 · 금속부품 측면 분류 동작 '+S.cylCount+'회','ok')}prevY1=pushCmd;
+	 if(pushFxT<.68){pushFxT+=dt;var fp=Math.min(1,pushFxT/.68),fo=(1-fp)*.95,impact=Math.max(0,1-Math.abs(fp-.34)/.34);pushFxMat.opacity=fo;pushRing.scale.set(1+fp*2.4,1+fp*2.4,1);pushFxSparks.forEach(function(sp){sp.scale.set(1+fp*2.2,1+fp*2.2,1)});pushContactMat.opacity=impact*.9;pushContactRing.scale.set(1+impact*1.8,1+impact*1.8,1);pushAirPuffs.forEach(function(pf,pi){pf.scale.setScalar(1+fp*(2.5+pi*.3));pf.position.z=.40+fp*.22+pi*.015});if(fp>=1)pushFxG.visible=false}else{pushFxG.visible=false;pushContactMat.opacity=0}
+	 /* 벨트·풀리·모터 */
+	 var d=S.vb*dt;seamS+=d;placeSeam();tTop.offset.x-=d*20/8;tBot.offset.x+=d*20/8;
+	 pD.sp.rotation.z-=d/.1;pT.sp.rotation.z-=d/.1;mFan.rotation.z-=d/.1*10;shaftG.rotation.z-=d/.1*3;rollerList.forEach(function(rl){rl.rotation.y+=d/.04});
+	 motionMarkers.forEach(function(m,i){m.position.x=((seamS+i*2.4)%8+8)%8-4;m.visible=S.vb>.02});
+ /* 실린더 */
+	 var hz=HEAD0+S.cyl*STROKE,kick=pushFxT<.16?Math.sin(pushFxT/.16*Math.PI)*.045:0;head.position.z=hz+kick;var len=hz+.52;rod.scale.y=Math.max(.01,len);rod.position.set(PUX,1.03,-.52+len/2+kick);
+ /* 분해 */
+ ex=lerp(ex,expOn?1:0,1-Math.exp(-dt*4));
+	 expl.forEach(function(g){var b=g.userData.base,e=g.userData.exp;g.position.set(b.x+e.x*ex,b.y+e.y*ex,b.z+e.z*ex)});
+	 /* 전류 연동 진동: 정상 부하에서는 미세하고, 과부하에 가까울수록 커짐 */
+	 var vibAmp=Math.min(.012,drive.rms*.008),vibWave=Math.sin(now*.075+drive.amps*.2)*vibAmp;
+	 motorG.position.x+=vibWave;motorG.position.y+=Math.cos(now*.083+drive.amps*.15)*vibAmp*.28;motorG.rotation.z=Math.sin(now*.06)*vibAmp*.08;
+	 eocrTripLamp.emissiveIntensity=drive.trip?(2.2+Math.sin(now*.02)*.8):0;panelBeaconMat.emissiveIntensity=(drive.trip||S.estop)?(2.5+Math.sin(now*.025)*1.8):0;eocrRunLamp.emissiveIntensity=Y[0]&&!drive.trip?2.2:0;
+	 eocrNeedle.rotation.z=-.8+Math.min(1.55,drive.amps/drive.setting*1.55);
+	 $('#ampRead').textContent=drive.amps.toFixed(1)+' A';$('#vibRead').textContent=drive.rms.toFixed(2)+' mm';$('#rpmRead').textContent=Math.round(drive.rpm)+' rpm';
+	 var ds=$('#driveState'),beltBoxCount=items.filter(function(it){return it.st==='belt'||it.st==='stuck'}).length;ds.textContent=drive.trip?'EOCR TRIP · 95–96 OPEN · 원인 제거 후 고치기':(Y[0]?'EOCR 정상 · 95–96 CLOSED · 운전 중':'EOCR 대기 · 95–96 CLOSED')+' · 설정 '+drive.setting.toFixed(1)+' A · 벨트 '+beltBoxCount+'개';ds.className='driveState'+(drive.trip?' trip':'');
+	 var faultText=drive.trip?'TRIP: OVERCURRENT':(S.M7?'FAULT: '+(S.faultMsg||'CHECK PANEL'):(S.fault!=='none'?'FAULT: '+(FN[S.fault]||'CHECK'):'FAULT : NORMAL')),faultColor=(drive.trip||S.M7)?'#ff8077':(S.fault!=='none'?'#ffd27a':'#73e5a2');
+	 if(faultText!==fault3DKey){fault3DKey=faultText;drawFaultCause(faultText,faultColor)}
+	 doorT=lerp(doorT,doorOpen?1:0,1-Math.exp(-dt*4));doors.forEach(function(d){d.g.rotation.y=-d.s*doorT*Math.PI/2});vfdDraw((S.vb/VB*60).toFixed(1));
+ /* 센서 시각화 */
+		 var det1=!!X[3],det2=!!X[4],detP=!!X[5];
+		 beams.p1.visible=beams.p2.visible=showSens;coneMat.visible=showSens;
+		 proxCone.scale.set(sensorRange/.1,1,sensorRange/.1);
+	 beams.p1.color.setHex(det1?0x30ff70:0xff3030);beams.p2.color.setHex(det2?0x30ff70:0xff3030);beams.p1.opacity=det1?.95:.5;beams.p2.opacity=det2?.95:.5;
+	 coneMat.color.setHex(detP?0x30ff70:0xffaa22);coneMat.opacity=detP?.55:.25;
+	 proxPulseMat.color.setHex(detP?0x35ff7a:0xffaa22);proxPulseMat.opacity=detP?(0.35+Math.sin(now*.025)*.18):.12;var ps=detP?1.15+Math.sin(now*.025)*.18:1;proxPulse.scale.set(ps,ps,ps);
+ /* 공압 */
+ var ext=Y[1]&&S.fault!=='cyl';pipeE.emissiveIntensity=lerp(pipeE.emissiveIntensity,Y[1]?1.2:0,k);pipeR.emissiveIntensity=lerp(pipeR.emissiveIntensity,Y[1]?0:.6,k);pipeS.emissiveIntensity=.25;vLed.emissiveIntensity=Y[1]?2.5:0;
+ /* 제품 */
+ items.forEach(function(it){it.mesh.position.set(it.x,it.y,it.z)});
+ /* 제어반 LED / 램프 / 버튼 */
+ X.forEach(function(v,i){ledX[i].emissiveIntensity=v?2.4:0});Y.forEach(function(v,i){ledY[i].emissiveIntensity=v?2.4:0});
+ cpuRun.emissiveIntensity=2.2;cpuErr.emissiveIntensity=S.M7?2.4:0;
+ var bl=Math.sin(now*.012)>0?1:.15;
+ lPwr.emissiveIntensity=2;lRun.emissiveIntensity=Y[2]?2.4:0;lStop.emissiveIntensity=Y[3]?2.4:0;lFlt.emissiveIntensity=Y[4]?2.6*bl:0;
+ capOf.start.position.z=lerp(capOf.start.position.z,S.pbStart?.235:.25,k);capOf.stop.position.z=lerp(capOf.stop.position.z,S.pbStop?.235:.25,k);capOf.estop.position.z=lerp(capOf.estop.position.z,S.estop?.235:.255,k);
+ knob.rotation.z=lerp(knob.rotation.z,S.mode==='auto'?.6:-.6,k);
+ cables.forEach(function(c){var on=c.id[0]==='X'?X[+c.id[1]]:Y[+c.id[1]];var lit=showSig&&on;c.m.color.setHex(lit?c.col:0x3a4350);c.m.emissive.setHex(lit?c.col:0);c.m.emissiveIntensity=lit?(.7+.3*Math.sin(now*.01)):0});
+ vis.flash=Math.max(0,vis.flash-dt*1.4);
+ updFault();updMon();
+}
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;tick(dt,now);renderer.render(scene,camera)}
+resize();setView('all');cam.yaw=0;applyLight(0);L.flick=.9;
+say('기동 버튼을 누르면 컨베이어가 가동되고 일반 2개 → 금속 1개 순서로 제품이 자동 투입됩니다. 고장은 랜덤으로 발생합니다.','');
+requestAnimationFrame(loop);
+
+})();
+};
+</script>
+<div id="theoryWrap" role="dialog" aria-label="이론설명">
+ <div id="theoryBar"><span>📘 컨베이어 자동분류 · PLC 이론</span><button id="theoryClose" type="button">✕ 실습실로 돌아가기</button></div>
+ <iframe id="theoryFrame" title="이론설명"></iframe>
+</div>
+<script type="text/html" id="theoryDoc">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>컨베이어 이론</title>
+<style>body{margin:0;font-family:"Malgun Gothic","Noto Sans KR",sans-serif;color:#203044;background:#edf2f7;line-height:1.75}main{max-width:860px;margin:auto;padding:22px 18px 50px}h1{color:#123b63;font-size:24px}h2{color:#123b63;font-size:18px;border-left:5px solid #1769aa;padding-left:9px;margin-top:26px}section{background:#fff;border:1px solid #d8e2ed;border-radius:12px;padding:6px 18px 14px;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d8e2ed;padding:6px 9px;text-align:left}th{background:#e8f1fa}</style></head>
+<body><main><h1>벨트 컨베이어 자동분류 시스템</h1>
+<section><h2>1. 공정 시퀀스</h2><p>① 기동 → ② 제품 투입 → ③ 투입 광전센서 감지 → ④ 근접센서로 금속 판별 → ⑤ 분류 위치 도달 시 실린더 전진 → ⑥ 후진 복귀 → ⑦ 수거함 도착·수량 증가 → ⑧ 정지</p></section>
+<section><h2>2. PLC 입출력</h2><table><tr><th>입력</th><th>내용</th><th>출력</th><th>내용</th></tr><tr><td>X0</td><td>시작 버튼</td><td>Y0</td><td>컨베이어 모터</td></tr><tr><td>X1</td><td>정지 버튼</td><td>Y1</td><td>솔레노이드 밸브</td></tr><tr><td>X2</td><td>비상정지 상태</td><td>Y2</td><td>운전 표시등</td></tr><tr><td>X3</td><td>투입 광전센서</td><td>Y3</td><td>정지 표시등</td></tr><tr><td>X4</td><td>분류 위치 광전센서</td><td>Y4</td><td>경고 표시등</td></tr><tr><td>X5</td><td>금속 감지 근접센서</td><td></td><td></td></tr><tr><td>X6</td><td>실린더 복귀 확인</td><td></td><td></td></tr></table></section>
+<section><h2>3. 래더 구성</h2><p>① 자기유지 기동·정지(X0∨M10, /X1, /X2) ② 투입 감지(X3) ③ 금속 판별(X5→M0) ④ 분류 위치 도달(X4∧M0→Y1) ⑤ 실린더 복귀 확인(X6) ⑥ 수량 카운터(C0 정상·C1 불량) ⑦ 비상정지·고장 처리(M7, Y4)</p></section>
+<section><h2>4. 고장 시나리오</h2><p>· 제품 걸림: 분류 위치에 도달하지 않아 감시 타이머(T0)가 초과되면 고장(Y4).<br>· 센서 미감지: 금속이 판별되지 않아 정상 수거함에 혼입.<br>· 실린더 작동 실패: 전진 지령 후 복귀 신호(X6)가 해제되지 않아 고장 처리.</p></section>
+</main></body></html>
+</script>
+<script>
+(function(){
+ var wrap=document.getElementById('theoryWrap'),fr=document.getElementById('theoryFrame'),loaded=false;
+ function open(){
+  if(!loaded){fr.srcdoc=document.getElementById('theoryDoc').textContent;loaded=true}
+  wrap.classList.add('open');
+ }
+ function close(){wrap.classList.remove('open')}
+ document.getElementById('theoryBtn').addEventListener('click',function(e){e.preventDefault();open()});
+ document.getElementById('theoryClose').addEventListener('click',close);
+ window.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
+</body>
+</html>
